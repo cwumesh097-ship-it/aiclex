@@ -28,7 +28,6 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Header } from '@/components/layout/header';
 import { Loader2 } from 'lucide-react';
-import { initializeAdminApp } from '@/firebase/admin';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -74,9 +73,6 @@ export default function LoginPage() {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       
-      // Initialize admin app to ensure claims are set on the backend
-      initializeAdminApp();
-
       // Force refresh the ID token to get custom claims immediately.
       await userCredential.user.getIdToken(true);
       
