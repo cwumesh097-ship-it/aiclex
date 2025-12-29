@@ -1,22 +1,18 @@
 
 import { getApps, initializeApp, cert, App } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { firebaseConfig } from './config';
 
 // IMPORTANT: Replace with your service account credentials
 // You can download this file from your Firebase project settings
 const serviceAccount = {
-  // Your service account key JSON would go here.
-  // For security, we will try to use environment variables.
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || firebaseConfig.projectId,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
   privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
 };
 
 // --- TEMPORARY ADMIN SETUP ---
-// For initial setup, we define the first admin email here.
+// This is the email address for the first admin user.
 // On first sign-in, this user will be granted admin privileges.
-// IMPORTANT: This should be your primary admin email address.
 const TEMP_ADMIN_EMAIL = 'info@aiclex.in';
 // In a production app, you would remove this and manage admins
 // through a secure backend interface or Cloud Functions.
@@ -28,17 +24,22 @@ export function initializeAdminApp(): App {
   const adminApp = apps.find(app => app?.name === 'admin');
 
   if (adminApp) {
+    // We still want to run the check on subsequent initializations
+    ensureTempAdmin(adminApp);
     return adminApp;
   }
 
-  if (!serviceAccount.clientEmail || !serviceAccount.privateKey) {
-      console.warn("Firebase Admin credentials are not set in environment variables. Server-side features like partner registration will not work.");
-      // This will cause an error on initialization if creds are missing, which is intended
-      // for features that absolutely require the Admin SDK.
+  if (!serviceAccount.clientEmail || !serviceAccount.privateKey || !serviceAccount.projectId) {
+      console.warn("Firebase Admin credentials are not fully set in environment variables. Server-side features requiring admin privileges will fail.");
+      // Rather than erroring here, let's let the consuming function fail,
+      // as some parts of the app might not need the admin SDK.
+      // This is a dummy initialization that will fail on use.
+      return initializeApp({}, 'admin');
   }
 
   try {
     const newAdminApp = initializeApp({
+      // Use "cert" to wrap the service account credentials
       credential: cert(serviceAccount),
     }, 'admin');
 
@@ -65,15 +66,14 @@ async function ensureTempAdmin(app: App) {
     const { customClaims } = user;
 
     if (!customClaims?.admin) {
-      console.log(`Setting admin claim for ${TEMP_ADMIN_EMAIL}`);
+      console.log(`Setting admin claim for ${TEMP_ADMIN_EMAIL}...`);
       await auth.setCustomUserClaims(user.uid, { admin: true });
-      console.log('Admin claim set. Please sign out and sign back in for it to take effect.');
+      console.log('Admin claim set. The user should sign out and sign back in for it to take effect.');
     }
   } catch (error: any) {
     if (error.code === 'auth/user-not-found') {
-      console.log(`Temporary admin user ${TEMP_ADMIN_EMAIL} not found. Please create this user in Firebase Authentication and ensure it matches exactly.`);
+      console.warn(`Temporary admin user ${TEMP_ADMIN_EMAIL} not found. Please create this user in Firebase Authentication and ensure the email matches exactly.`);
     } else {
-      // Don't log the entire error in production, but it's useful for debugging setup.
       console.error('Error ensuring temp admin:', error.message);
     }
   }

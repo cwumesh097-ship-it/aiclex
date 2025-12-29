@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Header } from '@/components/layout/header';
 import { Loader2 } from 'lucide-react';
+import { initializeAdminApp } from '@/firebase/admin';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -73,13 +74,15 @@ export default function LoginPage() {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       
+      // Initialize admin app to ensure claims are set on the backend
+      initializeAdminApp();
+
       // Force refresh the ID token to get custom claims immediately.
       await userCredential.user.getIdToken(true);
       
       // The useUser hook will now pick up the new token and claims,
-      // triggering the redirect if they are an admin.
-      // We add a small delay to allow the hook to process.
-      setTimeout(() => router.push('/admin'), 100);
+      // and the admin layout guard will grant access.
+      router.push('/admin');
 
     } catch (error) {
       console.error('Failed to sign in', error);

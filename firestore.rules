@@ -15,32 +15,34 @@ service cloud.firestore {
     }
 
     match /leads/{leadId} {
-      // Anyone can create a lead
+      // Anyone can create a lead (submit the form)
       allow create: if true;
       
-      // Allow admin to read/list and update.
+      // Admins can read, list, update, and delete leads
       allow list, read, update, delete: if isAdmin();
     }
 
     match /leads/{leadId}/comments/{commentId} {
-      // Admins can add and read comments
-      allow create, read, update, delete: if isAdmin();
+      // Admins can manage comments
+      allow create, read, list, update, delete: if isAdmin();
     }
     
     match /partners/{partnerId} {
       // Admins can read the full list of partners
-      allow list, get: if isAdmin();
+      allow list, read: if isAdmin();
 
       // A partner can read their own data.
-      allow get: if isPartner() && request.auth.uid == partnerId;
+      allow read: if isPartner() && request.auth.uid == partnerId;
       
-      // A server-side process creates the partner doc, not a user.
-      allow create, update, delete: if false; 
+      // Only admin processes can create/update/delete partners
+      allow create, update, delete: if isAdmin(); 
     }
 
     match /settings/tracking {
-      allow read: if true; // Allow everyone to read tracking scripts
-      allow write: if isAdmin(); // Only admins can write
+      // Anyone can read tracking scripts (for injection into the site)
+      allow read: if true;
+      // Only admins can write tracking scripts
+      allow write: if isAdmin();
     }
   }
 }
