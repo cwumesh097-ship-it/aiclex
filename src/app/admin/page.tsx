@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, DocumentData, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, DocumentData } from 'firebase/firestore';
+import { updateLeadStatus } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -46,6 +48,7 @@ function AdminDashboard() {
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
+  const { toast } = useToast();
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   const leadsQuery = useMemoFirebase(() => {
@@ -53,7 +56,7 @@ function AdminDashboard() {
     return query(collection(firestore, 'leads'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
-  const { data: leads, loading: leadsLoading } = useCollection<Lead>(leadsQuery);
+  const { data: leads, loading: leadsLoading, setData: setLeads } = useCollection<Lead>(leadsQuery);
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -62,13 +65,29 @@ function AdminDashboard() {
   }, [user, userLoading, router]);
 
   const handleUpdateStatus = async (leadId: string, status: LeadStatus) => {
-    if (!firestore) return;
-    const leadRef = doc(firestore, 'leads', leadId);
-    try {
-      await updateDoc(leadRef, { status });
-      setSelectedLead(prev => prev ? { ...prev, status } : null);
-    } catch (error) {
-      console.error('Error updating lead status:', error);
+    const leadToUpdate = leads?.find(l => l.id === leadId);
+    if (!firestore || !leadToUpdate) return;
+    
+    const result = await updateLeadStatus(leadId, status, { email: leadToUpdate.emailAddress, name: leadToUpdate.fullName });
+    
+    if (result.success) {
+      toast({
+        title: 'Status Updated',
+        description: `${leadToUpdate.fullName}'s status is now ${status}.`,
+      });
+      // Optimistically update UI
+      setLeads(currentLeads => 
+        currentLeads!.map(l => l.id === leadId ? {...l, status} : l)
+      );
+      if (selectedLead && selectedLead.id === leadId) {
+        setSelectedLead(prev => prev ? { ...prev, status } : null);
+      }
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: result.error,
+      });
     }
   };
 
@@ -278,5 +297,3 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
-
-    

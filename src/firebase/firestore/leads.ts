@@ -17,7 +17,7 @@ type Lead = {
   createdAt: Date;
 };
 
-export async function saveLead(lead: Omit<Lead, 'status'> & { status: 'Qualified' | 'Disqualified' }) {
+export async function saveLead(lead: Omit<Lead, 'status'> & { status: 'Qualified' | 'Disqualified' }): Promise<string> {
   const { firestore } = initializeFirebase();
   try {
     const leadsCollection = collection(firestore, 'leads');
@@ -28,7 +28,8 @@ export async function saveLead(lead: Omit<Lead, 'status'> & { status: 'Qualified
       createdAt: serverTimestamp(),
     };
 
-    await addDoc(leadsCollection, newLeadData);
+    const docRef = await addDoc(leadsCollection, newLeadData);
+    return docRef.id;
 
   } catch (error) {
     console.error('Error saving lead to Firestore:', error);

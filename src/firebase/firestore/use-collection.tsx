@@ -42,7 +42,7 @@ export function useCollection<T = DocumentData>(
     return () => unsubscribe();
   }, [query]);
 
-  return { data, loading, error };
+  return { data, loading, error, setData };
 }
 
 export function useMemoFirebase<T>(

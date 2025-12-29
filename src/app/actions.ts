@@ -4,8 +4,11 @@ import { z } from 'zod';
 import { automatePartnerQualification, AutomatePartnerQualificationOutput } from '@/ai/flows/automate-partner-qualification';
 import { saveLead } from '@/firebase/firestore/leads';
 import type { AutomatePartnerQualificationInput } from '@/ai/flows/automate-partner-qualification';
-import { getFirestore, doc, getDoc, setDoc } from 'firebase/firestore';
+import { getFirestore, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
+import type { LeadStatus } from './admin/page';
+import { sendApplicationReceivedEmail, sendApplicationApprovedEmail } from '@/lib/email';
+
 
 const formSchema = z.object({
   fullName: z.string(),
@@ -26,12 +29,20 @@ export async function submitApplication(
     // Run AI qualification
     const qualificationResult = await automatePartnerQualification(validatedData);
 
-    // Save the lead to Firestore, including the AI assessment
-    await saveLead({
+    const leadData = {
       ...validatedData,
       status: qualificationResult.status === 'Qualified' ? 'Qualified' : 'Disqualified',
       statusReason: qualificationResult.reason,
       createdAt: new Date(),
+    };
+
+    // Save the lead to Firestore, including the AI assessment
+    const leadId = await saveLead(leadData);
+
+    // Send application received email
+    await sendApplicationReceivedEmail({
+      to: validatedData.emailAddress,
+      name: validatedData.fullName,
     });
 
     return { data: { ...qualificationResult, qualified: qualificationResult.status === 'Qualified' }, error: null };
@@ -77,5 +88,25 @@ export async function getTrackingScripts(): Promise<TrackingSettings | null> {
   } catch (error) {
     console.error('Error fetching tracking scripts:', error);
     return null;
+  }
+}
+
+export async function updateLeadStatus(leadId: string, status: LeadStatus, recipient: { email: string, name: string }) {
+  const { firestore } = initializeFirebase();
+  try {
+    const leadRef = doc(firestore, 'leads', leadId);
+    await updateDoc(leadRef, { status });
+
+    if (status === 'Qualified') {
+       await sendApplicationApprovedEmail({
+          to: recipient.email,
+          name: recipient.name,
+        });
+    }
+    
+    return { success: true };
+  } catch (error) {
+    console.error('Error updating lead status:', error);
+    return { success: false, error: 'Could not update lead status.' };
   }
 }
