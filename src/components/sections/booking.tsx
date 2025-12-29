@@ -1,8 +1,16 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
 
 export function BookingSection() {
+  useEffect(() => {
+    // Calendly script is loaded in the root layout.
+    // We need to tell it to initialize the widget when this component mounts.
+    if (window.Calendly) {
+      window.Calendly.initInlineWidgets();
+    }
+  }, []);
+
   return (
     <section className="w-full py-12 md:py-20 lg:py-24 bg-secondary/50 animate-in fade-in-50 duration-1000">
       <div className="container px-4 md:px-6">
@@ -22,13 +30,4 @@ export function BookingSection() {
       </div>
     </section>
   );
-}
-
-// Add this to your global types or a relevant types file
-declare global {
-  interface Window {
-    Calendly?: {
-      initInlineWidgets: () => void;
-    };
-  }
 }
