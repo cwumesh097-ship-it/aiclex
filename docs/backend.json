@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "A potential channel partner lead.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the applicant."
+        },
+        "emailAddress": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the applicant."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone or WhatsApp number of the applicant."
+        },
+        "cityAndCountry": {
+          "type": "string",
+          "description": "City and country of the applicant."
+        },
+        "currentRole": {
+          "type": "string",
+          "enum": [
+            "Agency",
+            "Freelancer",
+            "Consultant",
+            "Sales Professional"
+          ],
+          "description": "Current role of the applicant."
+        },
+        "worksWithClients": {
+          "type": "string",
+          "enum": [
+            "Yes",
+            "No"
+          ],
+          "description": "Whether the applicant already works with business clients."
+        },
+        "partnershipPreference": {
+          "type": "string",
+          "enum": [
+            "Referral",
+            "Sales",
+            "Both"
+          ],
+          "description": "The applicant’s preferred partnership type."
+        },
+        "qualified": {
+          "type": "boolean",
+          "description": "Whether the applicant is qualified for the partnership program."
+        },
+        "qualificationReason": {
+          "type": "string",
+          "description": "The reason for the qualification decision."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the lead was created."
+        }
+      },
+      "required": [
+        "fullName",
+        "emailAddress",
+        "phoneNumber",
+        "cityAndCountry",
+        "currentRole",
+        "worksWithClients",
+        "partnershipPreference",
+        "qualified",
+        "qualificationReason",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password"
+    ]
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/Lead"
+      },
+      "description": "Collection of all partner application leads."
+    }
+  }
+}

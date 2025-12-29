@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
+import { FirebaseProvider } from '@/firebase/provider';
 
 export const metadata: Metadata = {
   title: 'Aiclex Partner Pro',
@@ -24,7 +25,7 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('min-h-screen bg-background font-body text-foreground antialiased')}>
-        {children}
+        <FirebaseProvider>{children}</FirebaseProvider>
         <Toaster />
       </body>
     </html>

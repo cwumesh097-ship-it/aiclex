@@ -101,25 +101,25 @@ export function ApplicationForm({ onQualify }: ApplicationFormProps) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField control={form.control} name="fullName" render={({ field }) => (
-              <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="John Doe" {...field} /></FormControl></FormItem>
+              <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="John Doe" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="emailAddress" render={({ field }) => (
-              <FormItem><FormLabel>Email Address</FormLabel><FormControl><Input placeholder="you@company.com" {...field} /></FormControl></FormItem>
+              <FormItem><FormLabel>Email Address</FormLabel><FormControl><Input placeholder="you@company.com" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="phoneNumber" render={({ field }) => (
-              <FormItem><FormLabel>Phone / WhatsApp Number</FormLabel><FormControl><Input placeholder="+1 123 456 7890" {...field} /></FormControl></FormItem>
+              <FormItem><FormLabel>Phone / WhatsApp Number</FormLabel><FormControl><Input placeholder="+1 123 456 7890" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
              <FormField control={form.control} name="cityAndCountry" render={({ field }) => (
-              <FormItem><FormLabel>City & Country</FormLabel><FormControl><Input placeholder="San Francisco, USA" {...field} /></FormControl></FormItem>
+              <FormItem><FormLabel>City & Country</FormLabel><FormControl><Input placeholder="San Francisco, USA" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="currentRole" render={({ field }) => (
-              <FormItem><FormLabel>Current Role</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select your role" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Agency">Agency</SelectItem><SelectItem value="Freelancer">Freelancer</SelectItem><SelectItem value="Consultant">Consultant</SelectItem><SelectItem value="Sales Professional">Sales Professional</SelectItem></SelectContent></Select></FormItem>
+              <FormItem><FormLabel>Current Role</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select your role" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Agency">Agency</SelectItem><SelectItem value="Freelancer">Freelancer</SelectItem><SelectItem value="Consultant">Consultant</SelectItem><SelectItem value="Sales Professional">Sales Professional</SelectItem></SelectContent></Select><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="worksWithClients" render={({ field }) => (
-              <FormItem className="space-y-3"><FormLabel>Do you already work with business clients?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl></FormItem>
+              <FormItem className="space-y-3"><FormLabel>Do you already work with business clients?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="partnershipPreference" render={({ field }) => (
-              <FormItem><FormLabel>How would you like to partner?</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a partnership type" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Referral">Referral</SelectItem><SelectItem value="Sales">Sales</SelectItem><SelectItem value="Both">Both</SelectItem></SelectContent></Select></FormItem>
+              <FormItem><FormLabel>How would you like to partner?</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a partnership type" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Referral">Referral</SelectItem><SelectItem value="Sales">Sales</SelectItem><SelectItem value="Both">Both</SelectItem></SelectContent></Select><FormMessage /></FormItem>
             )} />
 
             <Button type="submit" disabled={isSubmitting} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6">

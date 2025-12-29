@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { automatePartnerQualification, AutomatePartnerQualificationOutput, AutomatePartnerQualificationInput } from '@/ai/flows/automate-partner-qualification';
+import { saveLead } from '@/firebase/firestore/leads';
 
 const formSchema = z.object({
   fullName: z.string(),
@@ -18,8 +19,19 @@ export async function submitApplication(
 ): Promise<{ data: AutomatePartnerQualificationOutput | null; error: string | null }> {
   try {
     const validatedData: AutomatePartnerQualificationInput = formSchema.parse(values);
-    const result = await automatePartnerQualification(validatedData);
-    return { data: result, error: null };
+    
+    // Run AI qualification
+    const qualificationResult = await automatePartnerQualification(validatedData);
+
+    // Save the lead to Firestore, including the AI assessment
+    await saveLead({
+      ...validatedData,
+      qualified: qualificationResult.qualified,
+      qualificationReason: qualificationResult.reason,
+      createdAt: new Date(),
+    });
+
+    return { data: qualificationResult, error: null };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { data: null, error: "Validation failed: " + error.errors.map(e => e.message).join(', ') };
