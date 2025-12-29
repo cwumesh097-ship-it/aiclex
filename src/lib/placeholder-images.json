@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "umesh-kumar",
+      "description": "A professional headshot of Mr. Umesh Kumar, Founder & CEO of Aiclex Technologies.",
+      "imageUrl": "https://images.unsplash.com/photo-1629425733761-caae3b5f2e50?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtYW4lMjBoZWFkc2hvdHxlbnwwfHx8fDE3NjY5NTIzMDd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man headshot"
+    },
+    {
+      "id": "krishika-gupta",
+      "description": "A professional headshot of Ms. Krishika Gupta, Co-Founder & Social Media Head of Aiclex Technologies.",
+      "imageUrl": "https://images.unsplash.com/photo-1573496358961-3c82861ab8f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3b21hbiUyMGhlYWRzaG90fGVufDB8fHx8MTc2NjkyNTQwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman headshot"
+    }
+  ]
 }

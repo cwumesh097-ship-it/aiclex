@@ -7,6 +7,7 @@ import { WhoIsThisForSection } from '@/components/sections/who-is-this-for';
 import { HowItWorksSection } from '@/components/sections/how-it-works';
 import { ProfitModelSection } from '@/components/sections/profit-model';
 import { WhyPartnerSection } from '@/components/sections/why-partner';
+import { AboutUsSection } from '@/components/sections/about-us';
 import { BookingSection } from '@/components/sections/booking';
 import { Footer } from '@/components/layout/footer';
 
@@ -31,6 +32,7 @@ export function HomePage() {
         <HowItWorksSection />
         <ProfitModelSection />
         <WhyPartnerSection />
+        <AboutUsSection />
         <div id="booking-section">
           {isQualified && <BookingSection />}
         </div>
