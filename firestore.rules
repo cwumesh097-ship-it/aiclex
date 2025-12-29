@@ -18,16 +18,15 @@ service cloud.firestore {
       // Anyone can create a lead
       allow create: if true;
       
-      // Allow any authenticated user (admin) to read/list and update for now.
-      allow get, list, update: if isAdmin();
-      allow delete: if isAdmin();
-
-      match /comments/{commentId} {
-        // Admins can add and read comments
-        allow create, list, get, update, delete: if isAdmin();
-      }
+      // Allow admin to read/list and update.
+      allow read, update, delete: if isAdmin();
     }
 
+    match /leads/{leadId}/comments/{commentId} {
+      // Admins can add and read comments
+      allow create, read, update, delete: if isAdmin();
+    }
+    
     match /partners/{partnerId} {
       // Admins can read the full list of partners
       allow list, get: if isAdmin();
