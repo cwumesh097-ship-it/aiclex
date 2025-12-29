@@ -88,11 +88,11 @@ function AdminDashboard() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-secondary/50">
+    <div className="flex flex-col min-h-screen bg-secondary/30">
       <Header />
-      <main className="container mx-auto py-8 flex-grow">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold font-headline text-primary">
+      <main className="container mx-auto py-10 flex-grow">
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-4xl font-bold font-headline text-primary">
             Leads Dashboard
           </h1>
           <Button onClick={handleSignOut} variant="outline" className="bg-background shadow-sm">
@@ -101,38 +101,38 @@ function AdminDashboard() {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid gap-4 md:grid-cols-3 mb-8 animate-in fade-in-50 duration-500">
-          <Card className="shadow-md">
+        <div className="grid gap-6 md:grid-cols-3 mb-8 animate-in fade-in-50 duration-500">
+          <Card className="shadow-lg border-border/60">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{leadsLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : summaryStats.total}</div>
+              <div className="text-3xl font-bold">{leadsLoading ? <Loader2 className="h-7 w-7 animate-spin" /> : summaryStats.total}</div>
             </CardContent>
           </Card>
-          <Card className="shadow-md">
+          <Card className="shadow-lg border-border/60">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Qualified Leads</CardTitle>
               <CheckCircle className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{leadsLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : summaryStats.qualified}</div>
+              <div className="text-3xl font-bold">{leadsLoading ? <Loader2 className="h-7 w-7 animate-spin" /> : summaryStats.qualified}</div>
             </CardContent>
           </Card>
-          <Card className="shadow-md">
+          <Card className="shadow-lg border-border/60">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Not Qualified</CardTitle>
               <XCircle className="h-4 w-4 text-red-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{leadsLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : summaryStats.notQualified}</div>
+              <div className="text-3xl font-bold">{leadsLoading ? <Loader2 className="h-7 w-7 animate-spin" /> : summaryStats.notQualified}</div>
             </CardContent>
           </Card>
         </div>
 
         {/* Leads Table */}
-        <Card className="shadow-md animate-in fade-in-50 duration-700">
+        <Card className="shadow-xl border-border/60 animate-in fade-in-50 duration-700">
           <CardHeader>
             <CardTitle>All Applications</CardTitle>
           </CardHeader>
@@ -141,11 +141,11 @@ function AdminDashboard() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Full Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead className="text-center">Status</TableHead>
+                    <TableHead className="font-semibold">Full Name</TableHead>
+                    <TableHead className="font-semibold">Email</TableHead>
+                    <TableHead className="font-semibold">Role</TableHead>
+                    <TableHead className="font-semibold">Date</TableHead>
+                    <TableHead className="text-center font-semibold">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -167,7 +167,7 @@ function AdminDashboard() {
                             : 'N/A'}
                         </TableCell>
                         <TableCell className="text-center">
-                           <Badge variant={lead.qualified ? 'default' : 'destructive'} className={lead.qualified ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-100 text-red-800 border-red-200'}>
+                           <Badge variant={lead.qualified ? 'default' : 'destructive'}>
                             {lead.qualified ? 'Qualified' : 'Not Qualified'}
                           </Badge>
                         </TableCell>
@@ -191,5 +191,3 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
-
-    
