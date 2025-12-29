@@ -16,6 +16,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { getTrackingScripts, saveTrackingScripts, TrackingSettings } from '@/app/actions';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+const applicationReceivedEmailBody = (name: string) => `Hi ${name},\n\nThank you for applying to the Aiclex Partner Program. We have received your application and our team will review it shortly. We will get back to you with the next steps.\n\nBest regards,\nThe Aiclex Team`;
+const applicationApprovedEmailBody = (name: string) => `Hi ${name},\n\nCongratulations! We are thrilled to inform you that your application to the Aiclex Partner Program has been approved. Welcome to the team!\n\nYou can now schedule a discovery call to get started.\n\nBest regards,\nThe Aiclex Team`;
+
 
 function AdminSettingsPage() {
   const { user, loading: userLoading } = useUser();
@@ -78,67 +83,101 @@ function AdminSettingsPage() {
   return (
     <div className="container mx-auto py-10">
       <h1 className="text-4xl font-bold font-headline text-primary mb-8">
-        Tracking Settings
+        Settings
       </h1>
-      <Card className="max-w-4xl mx-auto shadow-xl border-border/60">
-        <CardHeader>
-          <CardTitle>Marketing & Analytics Scripts</CardTitle>
-          <CardDescription>
-            Add your tracking codes here. These will be injected into your site's pages.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="headScript">
-              Head Script (e.g., Google Analytics, Google Ads)
-            </Label>
-            <Textarea
-              id="headScript"
-              placeholder="<!-- Paste your scripts that go inside the <head> tag here -->"
-              className="font-code min-h-[150px] text-sm"
-              value={settings.headScript}
-              onChange={(e) =>
-                setSettings({ ...settings, headScript: e.target.value })
-              }
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="bodyScript">
-              Body Script (e.g., Meta Pixel)
-            </Label>
-            <Textarea
-              id="bodyScript"
-              placeholder="<!-- Paste your scripts that go right after the <body> tag here -->"
-              className="font-code min-h-[150px] text-sm"
-              value={settings.bodyScript}
-              onChange={(e) =>
-                setSettings({ ...settings, bodyScript: e.target.value })
-              }
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="eventScript">
-              Conversion Event Script (e.g., Meta Pixel Lead Event)
-            </Label>
-            <Textarea
-              id="eventScript"
-              placeholder="fbq('track', 'Lead');"
-              className="font-code min-h-[100px] text-sm"
-              value={settings.eventScript}
-              onChange={(e) =>
-                setSettings({ ...settings, eventScript: e.target.value })
-              }
-            />
-             <p className="text-xs text-muted-foreground pt-1">
-              This JavaScript code will run when a new lead application is successfully submitted.
-            </p>
-          </div>
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Save Settings
-          </Button>
-        </CardContent>
-      </Card>
+      <Tabs defaultValue="tracking" className="max-w-4xl mx-auto">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="tracking">Tracking</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+        </TabsList>
+        <TabsContent value="tracking">
+          <Card className="shadow-xl border-border/60">
+            <CardHeader>
+              <CardTitle>Marketing & Analytics Scripts</CardTitle>
+              <CardDescription>
+                Add your tracking codes here. These will be injected into your site's pages.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="headScript">
+                  Head Script (e.g., Google Analytics, Google Ads)
+                </Label>
+                <Textarea
+                  id="headScript"
+                  placeholder="<!-- Paste your scripts that go inside the <head> tag here -->"
+                  className="font-code min-h-[150px] text-sm"
+                  value={settings.headScript || ''}
+                  onChange={(e) =>
+                    setSettings({ ...settings, headScript: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="bodyScript">
+                  Body Script (e.g., Meta Pixel)
+                </Label>
+                <Textarea
+                  id="bodyScript"
+                  placeholder="<!-- Paste your scripts that go right after the <body> tag here -->"
+                  className="font-code min-h-[150px] text-sm"
+                  value={settings.bodyScript || ''}
+                  onChange={(e) =>
+                    setSettings({ ...settings, bodyScript: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="eventScript">
+                  Conversion Event Script (e.g., Meta Pixel Lead Event)
+                </Label>
+                <Textarea
+                  id="eventScript"
+                  placeholder="fbq('track', 'Lead');"
+                  className="font-code min-h-[100px] text-sm"
+                  value={settings.eventScript || ''}
+                  onChange={(e) =>
+                    setSettings({ ...settings, eventScript: e.target.value })
+                  }
+                />
+                <p className="text-xs text-muted-foreground pt-1">
+                  This JavaScript code will run when a new lead application is successfully submitted.
+                </p>
+              </div>
+              <Button onClick={handleSave} disabled={isSaving}>
+                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Tracking Settings
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="notifications">
+           <Card className="shadow-xl border-border/60">
+            <CardHeader>
+              <CardTitle>Email Notifications</CardTitle>
+              <CardDescription>
+                Review the email templates sent to users. Full SMTP configuration would be managed here in a production environment.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-2">
+                    <Label>Application Received Email</Label>
+                    <div className="p-4 rounded-md border bg-secondary/50 text-sm">
+                        <p className="font-semibold text-foreground mb-2">Subject: Your Aiclex Partner Application has been received!</p>
+                        <pre className="whitespace-pre-wrap font-sans text-muted-foreground">{applicationReceivedEmailBody('{Applicant Name}')}</pre>
+                    </div>
+                </div>
+                 <div className="space-y-2">
+                    <Label>Application Approved Email</Label>
+                    <div className="p-4 rounded-md border bg-secondary/50 text-sm">
+                        <p className="font-semibold text-foreground mb-2">Subject: Congratulations! You're an Aiclex Partner!</p>
+                        <pre className="whitespace-pre-wrap font-sans text-muted-foreground">{applicationApprovedEmailBody('{Applicant Name}')}</pre>
+                    </div>
+                </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
