@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, DocumentData } from 'firebase/firestore';
@@ -13,8 +13,14 @@ import {
   TableBody,
   TableCell,
 } from '@/components/ui/table';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Users, CheckCircle, XCircle } from 'lucide-react';
 import { Header } from '@/components/layout/header';
 import { signOut } from 'firebase/auth';
 import { useAuth } from '@/firebase/provider';
@@ -34,7 +40,7 @@ interface Lead extends DocumentData {
   };
 }
 
-function AdminPage() {
+function AdminDashboard() {
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
@@ -63,80 +69,127 @@ function AdminPage() {
     }
   };
 
+  const summaryStats = useMemo(() => {
+    if (!leads) return { total: 0, qualified: 0, notQualified: 0 };
+    const qualified = leads.filter(lead => lead.qualified).length;
+    return {
+      total: leads.length,
+      qualified,
+      notQualified: leads.length - qualified,
+    };
+  }, [leads]);
+
   if (userLoading || !user) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-secondary/50">
       <Header />
-      <main className="container mx-auto py-10">
-        <div className="flex justify-between items-center mb-8">
+      <main className="container mx-auto py-8 flex-grow">
+        <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold font-headline text-primary">
-            Admin Dashboard - Leads
+            Leads Dashboard
           </h1>
-          <Button onClick={handleSignOut} variant="outline">
+          <Button onClick={handleSignOut} variant="outline" className="bg-background shadow-sm">
             Sign Out
           </Button>
         </div>
 
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Full Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Preference</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Qualified</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {leadsLoading ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center">
-                    <Loader2 className="mx-auto h-6 w-6 animate-spin" />
-                  </TableCell>
-                </TableRow>
-              ) : leads && leads.length > 0 ? (
-                leads.map((lead) => (
-                  <TableRow key={lead.id}>
-                    <TableCell className="font-medium">{lead.fullName}</TableCell>
-                    <TableCell>{lead.emailAddress}</TableCell>
-                    <TableCell>{lead.phoneNumber}</TableCell>
-                    <TableCell>{lead.currentRole}</TableCell>
-                    <TableCell>{lead.partnershipPreference}</TableCell>
-                    <TableCell>
-                      {lead.createdAt
-                        ? new Date(lead.createdAt.seconds * 1000).toLocaleDateString()
-                        : 'N/A'}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={lead.qualified ? 'default' : 'destructive'}>
-                        {lead.qualified ? 'Yes' : 'No'}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center">
-                    No leads found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+        {/* Summary Cards */}
+        <div className="grid gap-4 md:grid-cols-3 mb-8 animate-in fade-in-50 duration-500">
+          <Card className="shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{leadsLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : summaryStats.total}</div>
+            </CardContent>
+          </Card>
+          <Card className="shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Qualified Leads</CardTitle>
+              <CheckCircle className="h-4 w-4 text-green-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{leadsLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : summaryStats.qualified}</div>
+            </CardContent>
+          </Card>
+          <Card className="shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Not Qualified</CardTitle>
+              <XCircle className="h-4 w-4 text-red-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{leadsLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : summaryStats.notQualified}</div>
+            </CardContent>
+          </Card>
         </div>
+
+        {/* Leads Table */}
+        <Card className="shadow-md animate-in fade-in-50 duration-700">
+          <CardHeader>
+            <CardTitle>All Applications</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Full Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead className="text-center">Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {leadsLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="h-24 text-center">
+                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
+                      </TableCell>
+                    </TableRow>
+                  ) : leads && leads.length > 0 ? (
+                    leads.map((lead, index) => (
+                      <TableRow key={lead.id} className="animate-in fade-in-0 duration-300" style={{animationDelay: `${index * 50}ms`, animationFillMode: 'both'}}>
+                        <TableCell className="font-medium">{lead.fullName}</TableCell>
+                        <TableCell>{lead.emailAddress}</TableCell>
+                        <TableCell>{lead.currentRole}</TableCell>
+                        <TableCell>
+                          {lead.createdAt
+                            ? new Date(lead.createdAt.seconds * 1000).toLocaleDateString()
+                            : 'N/A'}
+                        </TableCell>
+                        <TableCell className="text-center">
+                           <Badge variant={lead.qualified ? 'default' : 'destructive'} className={lead.qualified ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-100 text-red-800 border-red-200'}>
+                            {lead.qualified ? 'Qualified' : 'Not Qualified'}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={5} className="h-24 text-center">
+                        No leads found yet. New applications will appear here.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
       </main>
     </div>
   );
 }
 
-export default AdminPage;
+export default AdminDashboard;
+
+    
