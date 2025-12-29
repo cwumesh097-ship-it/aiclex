@@ -14,8 +14,8 @@ service cloud.firestore {
       // Anyone can create a lead
       allow create: if true;
       
-      // Allow any authenticated user to read, but only admins to update/delete
-      allow read: if isAuthenticated();
+      // Allow any authenticated user to read/list, but only admins to update/delete
+      allow get, list: if isAuthenticated();
       allow update, delete: if isAdmin();
     }
   }
