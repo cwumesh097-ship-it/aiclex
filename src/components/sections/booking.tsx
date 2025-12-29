@@ -1,15 +1,8 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React from 'react';
 
 export function BookingSection() {
-  useEffect(() => {
-    // Calendly script is loaded in the root layout.
-    // We need to tell it to initialize the widget when this component mounts.
-    if (window.Calendly) {
-      window.Calendly.initInlineWidgets();
-    }
-  }, []);
 
   return (
     <section className="w-full py-12 md:py-20 lg:py-24 bg-secondary/50 animate-in fade-in-50 duration-1000">
