@@ -1,47 +1,48 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Admins can read and write all data
-    function isAdmin() {
-      return request.auth != null && request.auth.token.admin == true;
-    }
-
+    // Helper functions
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    function isPartner() {
-      return request.auth != null && request.auth.token.partner == true;
-    }
-
-    match /leads/{leadId} {
-      // Anyone can create a lead (submit the form)
-      allow create: if true;
-      
-      // Admins can read, list, update, and delete leads
-      allow list, read, update, delete: if isAdmin();
-    }
-
-    match /leads/{leadId}/comments/{commentId} {
-      // Admins can manage comments
-      allow create, read, list, update, delete: if isAdmin();
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
     }
     
-    match /partners/{partnerId} {
-      // Admins can read the full list of partners
-      allow list, read: if isAdmin();
-
-      // A partner can read their own data.
-      allow read: if isPartner() && request.auth.uid == partnerId;
-      
-      // Only admin processes can create/update/delete partners
-      allow create, update, delete: if isAdmin(); 
+    function isPartner() {
+      return isAuthenticated() && request.auth.token.partner == true;
     }
 
+    // Public lead submission form
+    match /leads/{leadId} {
+      // Anyone can create a lead
+      allow create: if true;
+      // Only admins can read, list, update, or delete leads
+      allow read, list, update, delete: if isAdmin();
+    }
+    
+    match /leads/{leadId}/comments/{commentId} {
+      // Only admins can manage comments
+      allow read, list, create, update, delete: if isAdmin();
+    }
+
+    // Partners collection
+    match /partners/{partnerId} {
+      // Admins can read the full list of partners
+      allow list: if isAdmin();
+      // An authenticated partner can read their own document, and admins can read any partner doc
+      allow read: if (isPartner() && request.auth.uid == partnerId) || isAdmin();
+      // Only server-side admin processes can create/update/delete partners
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public tracking settings
     match /settings/tracking {
-      // Anyone can read tracking scripts (for injection into the site)
+      // Anyone can read the tracking scripts to inject them client-side
       allow read: if true;
-      // Only admins can write tracking scripts
+      // Only admins can modify tracking scripts
       allow write: if isAdmin();
     }
   }

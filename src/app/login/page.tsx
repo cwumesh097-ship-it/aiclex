@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -117,7 +118,7 @@ export default function LoginPage() {
                       <FormLabel>Email</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="admin@example.com"
+                          placeholder="info@aiclex.in"
                           {...field}
                         />
                       </FormControl>

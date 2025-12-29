@@ -22,7 +22,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isAdmin) {
+  if (!user || !isAdmin) {
     return (
       <div className="flex flex-col min-h-screen">
         <div className="flex flex-col flex-1 items-center justify-center bg-secondary/30 text-center p-4">
