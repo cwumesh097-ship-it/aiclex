@@ -26,7 +26,9 @@ export function WhyPartnerSection() {
           <ul className="grid gap-8">
             {benefits.map((benefit, index) => (
               <li key={index} className="flex items-start gap-4">
-                <CheckCircle2 className="h-8 w-8 text-accent mt-1 flex-shrink-0" />
+                <div className="flex-shrink-0 bg-accent text-accent-foreground rounded-full p-1">
+                   <CheckCircle2 className="h-6 w-6" />
+                </div>
                 <div>
                   <h3 className="text-lg font-bold text-foreground">{benefit.title}</h3>
                   <p className="text-muted-foreground">{benefit.description}</p>
