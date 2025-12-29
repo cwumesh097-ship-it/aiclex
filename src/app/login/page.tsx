@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase';
+import { ensureAdmin } from '@/app/actions';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -73,6 +74,9 @@ export default function LoginPage() {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       
+      // Ensure the admin claim is set on the server
+      await ensureAdmin();
+
       // Force refresh the ID token to get custom claims immediately.
       await userCredential.user.getIdToken(true);
       

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const { isAdmin, loading: userLoading } = useUser();
+  const { user, isAdmin, loading: userLoading } = useUser();
   const router = useRouter();
 
   if (userLoading) {

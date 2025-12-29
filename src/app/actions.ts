@@ -153,3 +153,18 @@ export async function updateLeadStatus(leadId: string, status: LeadStatus, recip
     return { success: false, error: 'Could not update lead status.' };
   }
 }
+
+export async function ensureAdmin() {
+  try {
+    // This function initializes the admin app and, in doing so,
+    // runs the logic to check and set the temporary admin claim.
+    initializeAdminApp();
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to ensure admin claim:', error);
+    if (error instanceof Error) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: 'An unknown error occurred.' };
+  }
+}
