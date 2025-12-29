@@ -11,6 +11,7 @@ import { AboutUsSection } from '@/components/sections/about-us';
 import { BookingSection } from '@/components/sections/booking';
 import { Footer } from '@/components/layout/footer';
 import { OurPartnersSection } from './sections/our-partners';
+import { ServicesSection } from './sections/services';
 
 export function HomePage() {
   const [isQualified, setIsQualified] = useState(false);
@@ -33,6 +34,7 @@ export function HomePage() {
         <HowItWorksSection />
         <ProfitModelSection />
         <WhyPartnerSection />
+        <ServicesSection />
         <OurPartnersSection />
         <AboutUsSection />
         <div id="booking-section">
