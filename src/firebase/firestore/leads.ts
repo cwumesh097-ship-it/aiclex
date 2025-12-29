@@ -17,7 +17,7 @@ type Lead = {
   createdAt: Date;
 };
 
-export async function saveLead(lead: Omit<Lead, 'status'> & { status: 'Qualified' | 'Disqualified' }): Promise<string> {
+export async function saveLead(lead: Omit<Lead, 'status' | 'createdAt'> & { status: 'Qualified' | 'Disqualified' }): Promise<string> {
   const { firestore } = initializeFirebase();
   try {
     const leadsCollection = collection(firestore, 'leads');

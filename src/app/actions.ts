@@ -24,7 +24,7 @@ const formSchema = z.object({
 
 export async function submitApplication(
   values: z.infer<typeof formSchema>
-): Promise<{ data: AutomatePartnerQualificationOutput | null; error: string | null }> {
+): Promise<{ data: (AutomatePartnerQualificationOutput & { qualified: boolean }) | null; error: string | null }> {
   try {
     const validatedData = formSchema.parse(values) as AutomatePartnerQualificationInput;
     
@@ -35,7 +35,6 @@ export async function submitApplication(
       ...validatedData,
       status: qualificationResult.status === 'Qualified' ? 'Qualified' : 'Disqualified',
       statusReason: qualificationResult.reason,
-      createdAt: new Date(),
     };
 
     // Save the lead to Firestore, including the AI assessment
