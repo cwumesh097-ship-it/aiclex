@@ -2,7 +2,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-secondary/50">
+    <footer className="bg-secondary">
       <div className="container mx-auto py-8 px-4 md:px-6 text-center text-muted-foreground">
         <p className="font-bold font-headline text-foreground">Aiclex Technologies</p>
         <div className="flex justify-center gap-4 my-2">

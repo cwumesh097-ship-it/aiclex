@@ -2,29 +2,35 @@ import { CheckCircle2 } from 'lucide-react';
 
 export function WhyPartnerSection() {
   const benefits = [
-    'Proven delivery systems',
-    'Experienced execution team',
-    'No operational risk',
-    'No payment handling',
-    'Long-term scalable partnership',
+    { title: 'Zero Operational Risk', description: 'We handle project execution, delivery, and client management.' },
+    { title: 'No Financial Burden', description: 'You don\'t manage payments or invoicing. We take care of it all.' },
+    { title: 'Proven Delivery Systems', description: 'Leverage our experienced execution team and established workflows.' },
+    { title: 'Expand Your Offerings', description: 'Provide cutting-edge AI and tech solutions to your clients without any expertise.' },
+    { title: 'Long-Term Scalable Partnership', description: 'Grow with us as we continuously expand our services and capabilities.' },
   ];
 
   return (
-    <section className="w-full py-12 md:py-20 lg:py-24">
+    <section className="w-full py-16 md:py-24 lg:py-32">
       <div className="container px-4 md:px-6">
         <div className="flex flex-col items-center justify-center space-y-4 text-center">
           <div className="space-y-2">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline text-primary">
-              Why Partner with Aiclex Technologies?
+              Why Partner with Aiclex?
             </h2>
+            <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+              Focus on your clients. We'll handle the rest.
+            </p>
           </div>
         </div>
-        <div className="mx-auto max-w-3xl mt-12">
-          <ul className="grid gap-6">
+        <div className="mx-auto max-w-4xl mt-16">
+          <ul className="grid gap-8">
             {benefits.map((benefit, index) => (
-              <li key={index} className="flex items-center gap-4">
-                <CheckCircle2 className="h-6 w-6 text-accent" />
-                <span className="text-lg font-medium">{benefit}</span>
+              <li key={index} className="flex items-start gap-4">
+                <CheckCircle2 className="h-8 w-8 text-accent mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">{benefit.title}</h3>
+                  <p className="text-muted-foreground">{benefit.description}</p>
+                </div>
               </li>
             ))}
           </ul>
