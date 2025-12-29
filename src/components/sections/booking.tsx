@@ -22,12 +22,9 @@ export function BookingSection() {
           </p>
         </div>
         <div className="mt-8">
-            {/* 
-              IMPORTANT: Replace the URL below with your actual Calendly link.
-            */}
-          <div 
+            <div 
             className="calendly-inline-widget min-h-[700px] w-full" 
-            data-url="https://calendly.com/YOUR_CALENDLY_URL"
+            data-url="https://calendly.com/aiclex/15-min-call"
           >
           </div>
         </div>
