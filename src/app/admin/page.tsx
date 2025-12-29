@@ -54,6 +54,7 @@ function AdminPage() {
   }, [user, userLoading, router]);
 
   const handleSignOut = async () => {
+    if (!auth) return;
     try {
       await signOut(auth);
       router.push('/login');

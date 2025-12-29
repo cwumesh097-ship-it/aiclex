@@ -52,14 +52,10 @@ const useFormField = () => {
     throw new Error("useFormField should be used within <FormField>")
   }
 
-  if (!itemContext) {
-    throw new Error("useFormField should be used within <FormItem>")
-  }
-
   const { id } = itemContext
 
   return {
-    id,
+    id: id,
     name: fieldContext.name,
     formItemId: `${id}-form-item`,
     formDescriptionId: `${id}-form-item-description`,
