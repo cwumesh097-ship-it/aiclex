@@ -23,7 +23,7 @@ export function BookingSection() {
         </div>
         <Card className="max-w-2xl mx-auto mt-8 shadow-lg">
           <CardContent className="p-4 md:p-6 md:grid md:grid-cols-2 gap-6 items-start">
-            <div className="flex justify-center p-4 md:p-0 border-b md:border-b-0 md:border-r border-border">
+            <div className="p-4 md:p-0 border-b md:border-b-0 md:border-r border-border">
               <Calendar
                 mode="single"
                 selected={date}
