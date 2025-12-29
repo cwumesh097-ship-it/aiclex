@@ -45,24 +45,25 @@ export interface Lead extends DocumentData {
 }
 
 function AdminDashboard() {
-  const { user, loading: userLoading } = useUser();
+  const { user, isAdmin, loading: userLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   const leadsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    // Only create the query if the user is a confirmed admin
+    if (!firestore || !isAdmin) return null;
     return query(collection(firestore, 'leads'), orderBy('createdAt', 'desc'));
-  }, [firestore]);
+  }, [firestore, isAdmin]);
 
   const { data: leads, loading: leadsLoading, setData: setLeads } = useCollection<Lead>(leadsQuery);
 
   useEffect(() => {
-    if (!userLoading && !user) {
+    if (!userLoading && (!user || !isAdmin)) {
       router.push('/login');
     }
-  }, [user, userLoading, router]);
+  }, [user, isAdmin, userLoading, router]);
 
   const handleUpdateStatus = async (leadId: string, status: LeadStatus) => {
     const leadToUpdate = leads?.find(l => l.id === leadId);
@@ -155,10 +156,11 @@ function AdminDashboard() {
     'Disqualified': { variant: 'destructive', className: 'bg-red-100 text-red-800 border-red-300' },
   };
 
-  if (userLoading || !user) {
+  if (userLoading || !user || !isAdmin) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-4">Verifying admin access...</p>
       </div>
     );
   }
@@ -308,3 +310,5 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
+
+    

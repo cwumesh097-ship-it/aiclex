@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -40,6 +40,7 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const auth = useAuth();
+  const { user, isAdmin, loading } = useUser();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -49,6 +50,14 @@ export default function LoginPage() {
       password: '',
     },
   });
+
+  // If user is already logged in as admin, redirect to dashboard
+  useEffect(() => {
+    if (!loading && user && isAdmin) {
+      router.push('/admin');
+    }
+  }, [user, isAdmin, loading, router]);
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
@@ -64,10 +73,14 @@ export default function LoginPage() {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       
-      // Force refresh the ID token to get custom claims
+      // Force refresh the ID token to get custom claims immediately.
       await userCredential.user.getIdToken(true);
       
-      router.push('/admin');
+      // The useUser hook will now pick up the new token and claims,
+      // triggering the redirect if they are an admin.
+      // We add a small delay to allow the hook to process.
+      setTimeout(() => router.push('/admin'), 100);
+
     } catch (error) {
       console.error('Failed to sign in', error);
       toast({
@@ -75,7 +88,6 @@ export default function LoginPage() {
         title: 'Authentication Failed',
         description: 'Please check your email and password.',
       });
-    } finally {
       setIsSubmitting(false);
     }
   }
@@ -139,3 +151,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    
