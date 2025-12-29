@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, DocumentData } from 'firebase/firestore';
 import { updateLeadStatus } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -22,7 +21,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Users, CheckCircle, Eye, PhoneOff, Contact, Download, UserCheck, ShieldX } from 'lucide-react';
+import { Loader2, Users, CheckCircle, Eye, PhoneOff, Contact, Download, UserCheck } from 'lucide-react';
 import { LeadDetailDialog } from '@/components/lead-detail-dialog';
 
 export type LeadStatus = 'New' | 'Qualified' | 'Approved' | 'Contacted' | 'Not Connected' | 'Disqualified';
@@ -45,24 +44,16 @@ export interface Lead extends DocumentData {
 }
 
 function AdminDashboard() {
-  const { user, isAdmin, loading: userLoading } = useUser();
-  const router = useRouter();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   const leadsQuery = useMemoFirebase(() => {
-    if (!firestore || !isAdmin) return null;
+    if (!firestore) return null;
     return query(collection(firestore, 'leads'), orderBy('createdAt', 'desc'));
-  }, [firestore, isAdmin]);
+  }, [firestore]);
 
   const { data: leads, loading: leadsLoading, setData: setLeads } = useCollection<Lead>(leadsQuery);
-
-  useEffect(() => {
-    if (!userLoading && !isAdmin) {
-      router.push('/login');
-    }
-  }, [user, isAdmin, userLoading, router]);
 
   const handleUpdateStatus = async (leadId: string, status: LeadStatus) => {
     const leadToUpdate = leads?.find(l => l.id === leadId);
@@ -160,26 +151,6 @@ function AdminDashboard() {
     'Not Connected': { variant: 'outline', className: 'bg-orange-100 text-orange-800 border-orange-300' },
     'Disqualified': { variant: 'destructive', className: 'bg-red-100 text-red-800 border-red-300' },
   };
-
-  if (userLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-secondary/30">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-4">Verifying access...</p>
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-       <div className="flex flex-col items-center justify-center min-h-screen bg-secondary/30 text-center">
-        <ShieldX className="h-16 w-16 text-destructive mb-4" />
-        <h1 className="text-2xl font-bold">Access Denied</h1>
-        <p className="text-muted-foreground">You do not have permission to view this page.</p>
-        <Button onClick={() => router.push('/login')} className="mt-6">Return to Login</Button>
-      </div>
-    )
-  }
 
   return (
     <>
@@ -326,5 +297,3 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
-
-    
