@@ -24,5 +24,10 @@ service cloud.firestore {
         allow update, delete: if isAdmin();
       }
     }
+
+    match /settings/tracking {
+      allow read: if true; // Allow everyone to read tracking scripts
+      allow write: if isAuthenticated(); // Only authenticated users (admins) can write
+    }
   }
 }

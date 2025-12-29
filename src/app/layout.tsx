@@ -4,17 +4,21 @@ import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseProvider } from '@/firebase/provider';
 import Script from 'next/script';
+import { getTrackingScripts } from '@/app/actions';
+import { TrackingScripts } from '@/components/tracking-scripts';
 
 export const metadata: Metadata = {
   title: 'Aiclex Partner Pro',
   description: 'Become a Channel Partner with Aiclex Technologies',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const scripts = await getTrackingScripts();
+
   return (
     <html lang="en" className="scroll-smooth">
       <head>
@@ -28,8 +32,10 @@ export default function RootLayout({
           href="https://assets.calendly.com/assets/external/widget.css"
           rel="stylesheet"
         />
+        {scripts?.headScript && <TrackingScripts script={scripts.headScript} />}
       </head>
       <body className={cn('min-h-screen bg-background font-body text-foreground antialiased')}>
+        {scripts?.bodyScript && <TrackingScripts script={scripts.bodyScript} />}
         <FirebaseProvider>{children}</FirebaseProvider>
         <Toaster />
         <Script

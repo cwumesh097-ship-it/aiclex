@@ -21,9 +21,6 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Users, CheckCircle, XCircle, Eye, PhoneOff, Contact, Download } from 'lucide-react';
-import { Header } from '@/components/layout/header';
-import { signOut } from 'firebase/auth';
-import { useAuth } from '@/firebase/provider';
 import { LeadDetailDialog } from '@/components/lead-detail-dialog';
 
 export type LeadStatus = 'New' | 'Qualified' | 'Contacted' | 'Not Connected' | 'Disqualified';
@@ -49,7 +46,6 @@ function AdminDashboard() {
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
-  const auth = useAuth();
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   const leadsQuery = useMemoFirebase(() => {
@@ -65,16 +61,6 @@ function AdminDashboard() {
     }
   }, [user, userLoading, router]);
 
-  const handleSignOut = async () => {
-    if (!auth) return;
-    try {
-      await signOut(auth);
-      router.push('/login');
-    } catch (error) {
-      console.error('Error signing out:', error);
-    }
-  };
-  
   const handleUpdateStatus = async (leadId: string, status: LeadStatus) => {
     if (!firestore) return;
     const leadRef = doc(firestore, 'leads', leadId);
@@ -158,22 +144,15 @@ function AdminDashboard() {
 
   return (
     <>
-      <div className="flex flex-col min-h-screen bg-secondary/30">
-        <Header />
-        <main className="container mx-auto py-10 flex-grow">
+      <div className="container mx-auto py-10">
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-4xl font-bold font-headline text-primary">
               Leads Dashboard
             </h1>
-            <div className="flex items-center gap-2">
-              <Button onClick={handleExportToCSV} variant="outline" className="bg-background shadow-sm" disabled={!leads || leads.length === 0}>
-                <Download className="mr-2 h-4 w-4" />
-                Export to CSV
-              </Button>
-              <Button onClick={handleSignOut} variant="outline" className="bg-background shadow-sm">
-                Sign Out
-              </Button>
-            </div>
+            <Button onClick={handleExportToCSV} variant="outline" className="bg-background shadow-sm" disabled={!leads || leads.length === 0}>
+              <Download className="mr-2 h-4 w-4" />
+              Export to CSV
+            </Button>
           </div>
 
           {/* Summary Cards */}
@@ -285,7 +264,6 @@ function AdminDashboard() {
               </div>
             </CardContent>
           </Card>
-        </main>
       </div>
        {selectedLead && (
         <LeadDetailDialog

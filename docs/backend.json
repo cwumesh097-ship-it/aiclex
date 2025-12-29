@@ -99,6 +99,25 @@
         }
       },
       "required": ["text", "createdAt"]
+    },
+    "TrackingSettings": {
+      "title": "TrackingSettings",
+      "description": "Stores marketing and analytics tracking scripts.",
+      "type": "object",
+      "properties": {
+        "headScript": {
+          "type": "string",
+          "description": "Scripts to be injected into the <head> tag."
+        },
+        "bodyScript": {
+          "type": "string",
+          "description": "Scripts to be injected at the start of the <body> tag."
+        },
+        "eventScript": {
+          "type": "string",
+          "description": "JavaScript to be executed on a conversion event (e.g., lead submission)."
+        }
+      }
     }
   },
   "auth": {
@@ -118,6 +137,12 @@
             "$ref": "#/entities/Comment"
         },
         "description": "A sub-collection of comments for a specific lead."
+    },
+    "/settings/tracking": {
+      "schema": {
+        "$ref": "#/entities/TrackingSettings"
+      },
+      "description": "A single document to store all tracking scripts and settings."
     }
   }
 }
