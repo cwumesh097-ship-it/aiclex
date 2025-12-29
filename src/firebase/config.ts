@@ -7,10 +7,10 @@
 
 // IMPORTANT: Replace the placeholder values with your own Firebase project configuration.
 export const firebaseConfig = {
-  apiKey: 'REPLACE_WITH_YOUR_API_KEY',
-  authDomain: 'REPLACE_WITH_YOUR_AUTH_DOMAIN',
-  projectId: 'REPLACE_WITH_YOUR_PROJECT_ID',
-  storageBucket: 'REPLACE_WITH_YOUR_STORAGE_BUCKET',
-  messagingSenderId: 'REPLACE_WITH_YOUR_MESSAGING_SENDER_ID',
-  appId: 'REPLACE_WITH_YOUR_APP_ID',
+  apiKey: "AIzaSyAsExeYL2H2SmGCMP2YvjS-1Md8uIwjhT0",
+  authDomain: "studio-429512631-7f126.firebaseapp.com",
+  projectId: "studio-429512631-7f126",
+  storageBucket: "studio-429512631-7f126.firebasestorage.app",
+  messagingSenderId: "415228807494",
+  appId: "1:415228807494:web:737b15512b29daa8dd3d47"
 };

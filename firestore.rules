@@ -6,12 +6,17 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.admin == true;
     }
 
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
     match /leads/{leadId} {
       // Anyone can create a lead
       allow create: if true;
       
-      // Only admins can read, update, or delete leads
-      allow read, update, delete: if isAdmin();
+      // Allow any authenticated user to read, but only admins to update/delete
+      allow read: if isAuthenticated();
+      allow update, delete: if isAdmin();
     }
   }
 }
