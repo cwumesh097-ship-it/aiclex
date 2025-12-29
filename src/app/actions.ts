@@ -18,7 +18,7 @@ export async function submitApplication(
   values: z.infer<typeof formSchema>
 ): Promise<{ data: AutomatePartnerQualificationOutput | null; error: string | null }> {
   try {
-    const validatedData: AutomatePartnerQualificationInput = formSchema.parse(values);
+    const validatedData = formSchema.parse(values) as AutomatePartnerQualificationInput;
     
     // Run AI qualification
     const qualificationResult = await automatePartnerQualification(validatedData);

@@ -23,7 +23,7 @@ const formSchema = z.object({
   cityAndCountry: z.string().min(3, { message: "Please enter your city and country." }),
   currentRole: z.enum(['Agency', 'Freelancer', 'Consultant', 'Sales Professional'], { required_error: "Please select your current role."}),
   worksWithClients: z.enum(['Yes', 'No'], { required_error: "This field is required."}),
-  partnershipPreference: z.enum(['Referral', 'Sales', 'Both'], { required_error: "Please select your partnership preference."}),
+  partnershipPreference: z.string({ required_error: "This field is required."}).pipe(z.enum(['Referral', 'Sales', 'Both'])),
 });
 
 type ApplicationFormValues = z.infer<typeof formSchema>;
@@ -52,7 +52,7 @@ export function ApplicationForm({ onQualify }: ApplicationFormProps) {
     setSubmissionResult(null);
 
     try {
-      const result = await submitApplication(values);
+      const result = await submitApplication(values as any);
       if (result.error) {
         throw new Error(result.error);
       }
