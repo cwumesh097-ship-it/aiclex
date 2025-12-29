@@ -1,12 +1,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import Image from 'next/image';
 
 export function AboutUsSection() {
-    const umeshImage = PlaceHolderImages.find(p => p.id === 'umesh-kumar');
-    const krishikaImage = PlaceHolderImages.find(p => p.id === 'krishika-gupta');
-
   return (
     <section className="w-full py-16 md:py-24 lg:py-32 bg-secondary/30">
       <div className="container px-4 md:px-6">
@@ -24,11 +19,6 @@ export function AboutUsSection() {
           
           <Card className="text-center shadow-lg hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-1">
             <CardHeader className="items-center">
-              {umeshImage && (
-                <div className="relative h-40 w-40 rounded-full overflow-hidden border-4 border-background shadow-lg">
-                    <Image src={umeshImage.imageUrl} alt={umeshImage.description} data-ai-hint={umeshImage.imageHint} fill style={{objectFit: 'cover'}} />
-                </div>
-              )}
               <CardTitle className="font-headline text-2xl pt-4">Mr. Umesh Kumar</CardTitle>
               <CardDescription className="text-primary font-semibold">Founder & CEO</CardDescription>
             </CardHeader>
@@ -41,11 +31,6 @@ export function AboutUsSection() {
 
           <Card className="text-center shadow-lg hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-1">
             <CardHeader className="items-center">
-              {krishikaImage && (
-                <div className="relative h-40 w-40 rounded-full overflow-hidden border-4 border-background shadow-lg">
-                    <Image src={krishikaImage.imageUrl} alt={krishikaImage.description} data-ai-hint={krishikaImage.imageHint} fill style={{objectFit: 'cover'}} />
-                </div>
-              )}
               <CardTitle className="font-headline text-2xl pt-4">Ms. Krishika Gupta</CardTitle>
               <CardDescription className="text-primary font-semibold">Co-Founder & Social Media Head</CardDescription>
             </CardHeader>
