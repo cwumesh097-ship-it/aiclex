@@ -1,4 +1,5 @@
 import { getApps, initializeApp, cert, App } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { firebaseConfig } from './config';
 
 // IMPORTANT: Replace with your service account credentials
@@ -11,6 +12,16 @@ const serviceAccount = {
   privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
 };
 
+// --- TEMPORARY ADMIN SETUP ---
+// For initial setup, we define the first admin email here.
+// On first sign-in, this user will be granted admin privileges.
+// IMPORTANT: Replace this with your own email address.
+const TEMP_ADMIN_EMAIL = 'admin@example.com';
+// In a production app, you would remove this and manage admins
+// through a secure backend interface or Cloud Functions.
+// -----------------------------
+
+
 export function initializeAdminApp(): App {
   const apps = getApps();
   const adminApp = apps.find(app => app?.name === 'admin');
@@ -21,11 +32,37 @@ export function initializeAdminApp(): App {
 
   if (!serviceAccount.clientEmail || !serviceAccount.privateKey) {
       console.warn("Firebase Admin credentials are not set in environment variables. Server-side features like partner registration will not work.");
-      // Return a dummy app or handle this case as needed
-      // For now, we are letting it fail during initialization if creds are missing.
+      // This will cause an error on initialization if creds are missing, which is intended
+      // for features that absolutely require the Admin SDK.
   }
 
-  return initializeApp({
+  const newAdminApp = initializeApp({
     credential: cert(serviceAccount),
   }, 'admin');
+
+  // After initializing, ensure the temp admin has the right claims.
+  ensureTempAdmin(newAdminApp);
+
+  return newAdminApp;
+}
+
+
+async function ensureTempAdmin(app: App) {
+  try {
+    const auth = getAuth(app);
+    const user = await auth.getUserByEmail(TEMP_ADMIN_EMAIL);
+    const { customClaims } = user;
+
+    if (!customClaims?.admin) {
+      console.log(`Setting admin claim for ${TEMP_ADMIN_EMAIL}`);
+      await auth.setCustomUserClaims(user.uid, { admin: true });
+      console.log('Admin claim set. Please sign out and sign back in for it to take effect.');
+    }
+  } catch (error: any) {
+    if (error.code === 'auth/user-not-found') {
+      console.log(`Temporary admin user ${TEMP_ADMIN_EMAIL} not found. Please create this user in Firebase Authentication.`);
+    } else {
+      console.error('Error ensuring temp admin:', error);
+    }
+  }
 }

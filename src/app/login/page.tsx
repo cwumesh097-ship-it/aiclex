@@ -52,8 +52,21 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
+    if (!auth) {
+        toast({
+            variant: "destructive",
+            title: "Authentication not ready",
+            description: "Please wait a moment and try again.",
+        });
+        setIsSubmitting(false);
+        return;
+    }
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      
+      // Force refresh the ID token to get custom claims
+      await userCredential.user.getIdToken(true);
+      
       router.push('/admin');
     } catch (error) {
       console.error('Failed to sign in', error);
