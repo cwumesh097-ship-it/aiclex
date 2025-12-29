@@ -1,14 +1,12 @@
-'use server';
+'use client';
 
-import { initializeFirebase } from '..';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, Firestore } from 'firebase/firestore';
 
-export async function addComment(leadId: string, text: string) {
+export async function addComment(firestore: Firestore, leadId: string, text: string) {
   if (!leadId || !text) {
     throw new Error('Lead ID and comment text are required.');
   }
 
-  const { firestore } = initializeFirebase();
   try {
     const commentsCollection = collection(firestore, 'leads', leadId, 'comments');
     

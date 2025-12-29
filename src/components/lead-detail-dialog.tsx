@@ -53,10 +53,10 @@ export function LeadDetailDialog({ lead, isOpen, onClose, onUpdateStatus }: Lead
   const { data: comments, loading: commentsLoading } = useCollection<Comment>(commentsQuery);
 
   const handleAddComment = async () => {
-    if (!newComment.trim() || !lead?.id) return;
+    if (!newComment.trim() || !lead?.id || !firestore) return;
     setIsAddingComment(true);
     try {
-      await addComment(lead.id, newComment);
+      await addComment(firestore, lead.id, newComment);
       setNewComment('');
     } catch (error) {
       console.error("Failed to add comment:", error);
