@@ -15,7 +15,6 @@ service cloud.firestore {
       allow create: if true;
       
       // Allow any authenticated user to read/list and update for now.
-      // For production, update/delete should be restricted to admins.
       allow get, list, update: if isAuthenticated();
       allow delete: if isAdmin();
 
