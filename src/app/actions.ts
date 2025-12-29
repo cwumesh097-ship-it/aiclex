@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { automatePartnerQualification, AutomatePartnerQualificationOutput } from '@/ai/flows/automate-partner-qualification';
 import { saveLead } from '@/firebase/firestore/leads';
 import type { AutomatePartnerQualificationInput } from '@/ai/flows/automate-partner-qualification';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import type { LeadStatus } from './admin/page';
 import { sendApplicationReceivedEmail, sendApplicationApprovedEmail } from '@/lib/email';

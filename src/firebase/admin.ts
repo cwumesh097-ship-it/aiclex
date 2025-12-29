@@ -36,14 +36,19 @@ export function initializeAdminApp(): App {
       // for features that absolutely require the Admin SDK.
   }
 
-  const newAdminApp = initializeApp({
-    credential: cert(serviceAccount),
-  }, 'admin');
+  try {
+    const newAdminApp = initializeApp({
+      credential: cert(serviceAccount),
+    }, 'admin');
 
-  // After initializing, ensure the temp admin has the right claims.
-  ensureTempAdmin(newAdminApp);
-
-  return newAdminApp;
+    // After initializing, ensure the temp admin has the right claims.
+    ensureTempAdmin(newAdminApp);
+    
+    return newAdminApp;
+  } catch (error) {
+     console.error("Failed to initialize Firebase Admin SDK. Make sure your service account credentials are set correctly in environment variables.", error);
+     throw error;
+  }
 }
 
 

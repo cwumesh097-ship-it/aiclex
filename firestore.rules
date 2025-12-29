@@ -19,7 +19,7 @@ service cloud.firestore {
       allow create: if true;
       
       // Allow admin to read/list and update.
-      allow read, update, delete: if isAdmin();
+      allow list, read, update, delete: if isAdmin();
     }
 
     match /leads/{leadId}/comments/{commentId} {
