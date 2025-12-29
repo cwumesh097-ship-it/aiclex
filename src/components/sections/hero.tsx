@@ -33,7 +33,7 @@ export function HeroSection({ onQualify }: HeroSectionProps) {
               ))}
             </div>
           </div>
-          <div className="w-full max-w-lg justify-self-center lg:justify-self-end">
+          <div id="application-form" className="w-full max-w-lg justify-self-center lg:justify-self-end">
             <ApplicationForm onQualify={onQualify} />
           </div>
         </div>
