@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Header } from '@/components/layout/header';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, Settings, Users } from 'lucide-react';
+import { LayoutDashboard, Settings, Users, Handshake } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/firebase';
@@ -26,7 +26,8 @@ const AdminSidebar = () => {
   };
 
   const navItems = [
-    { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin', label: 'Leads', icon: LayoutDashboard },
+    { href: '/admin/partners', label: 'Partners', icon: Handshake },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 

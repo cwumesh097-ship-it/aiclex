@@ -4,10 +4,12 @@ import { z } from 'zod';
 import { automatePartnerQualification, AutomatePartnerQualificationOutput } from '@/ai/flows/automate-partner-qualification';
 import { saveLead } from '@/firebase/firestore/leads';
 import type { AutomatePartnerQualificationInput } from '@/ai/flows/automate-partner-qualification';
-import { getFirestore, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import type { LeadStatus } from './admin/page';
 import { sendApplicationReceivedEmail, sendApplicationApprovedEmail } from '@/lib/email';
+import { getAuth } from 'firebase-admin/auth';
+import { initializeAdminApp } from '@/firebase/admin';
 
 
 const formSchema = z.object({
@@ -92,21 +94,63 @@ export async function getTrackingScripts(): Promise<TrackingSettings | null> {
 }
 
 export async function updateLeadStatus(leadId: string, status: LeadStatus, recipient: { email: string, name: string }) {
+  const adminApp = initializeAdminApp();
   const { firestore } = initializeFirebase();
+  
   try {
     const leadRef = doc(firestore, 'leads', leadId);
     await updateDoc(leadRef, { status });
 
     if (status === 'Qualified') {
+       const auth = getAuth(adminApp);
+       // Check if a user already exists with this email
+       let user;
+       try {
+         user = await auth.getUserByEmail(recipient.email);
+       } catch (error: any) {
+          if (error.code !== 'auth/user-not-found') {
+            throw error;
+          }
+       }
+
+       // If user doesn't exist, create one
+       if (!user) {
+         user = await auth.createUser({
+           email: recipient.email,
+           displayName: recipient.name,
+           emailVerified: false, // will be verified via link
+         });
+       }
+
+       // Set custom claim to identify as a partner
+       await auth.setCustomUserClaims(user.uid, { partner: true, admin: false });
+
+       // Generate a password reset link which we'll use for account setup
+       const registrationLink = await auth.generatePasswordResetLink(recipient.email);
+
+       // Save partner info to our /partners collection
+        const partnerRef = doc(firestore, 'partners', user.uid);
+        await setDoc(partnerRef, {
+          leadId: leadId,
+          email: recipient.email,
+          name: recipient.name,
+          createdAt: serverTimestamp(),
+        }, { merge: true });
+
+
        await sendApplicationApprovedEmail({
           to: recipient.email,
           name: recipient.name,
+          registrationLink,
         });
     }
     
     return { success: true };
   } catch (error) {
     console.error('Error updating lead status:', error);
+    if (error instanceof Error) {
+       return { success: false, error: error.message };
+    }
     return { success: false, error: 'Could not update lead status.' };
   }
 }

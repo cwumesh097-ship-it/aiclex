@@ -118,6 +118,32 @@
           "description": "JavaScript to be executed on a conversion event (e.g., lead submission)."
         }
       }
+    },
+    "Partner": {
+      "title": "Partner",
+      "description": "An approved channel partner.",
+      "type": "object",
+      "properties": {
+        "leadId": {
+          "type": "string",
+          "description": "The original lead ID from the leads collection."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the partner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the partner (links to Firebase Auth user)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the partner was created."
+        }
+      },
+      "required": ["leadId", "name", "email", "createdAt"]
     }
   },
   "auth": {
@@ -143,6 +169,12 @@
         "$ref": "#/entities/TrackingSettings"
       },
       "description": "A single document to store all tracking scripts and settings."
+    },
+    "/partners/{partnerId}": {
+      "schema": {
+        "$ref": "#/entities/Partner"
+      },
+      "description": "Collection of all approved and registered partners. The document ID is the Firebase Auth UID."
     }
   }
 }

@@ -10,24 +10,38 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isPartner() {
+      return request.auth != null && request.auth.token.partner == true;
+    }
+
     match /leads/{leadId} {
       // Anyone can create a lead
       allow create: if true;
       
-      // Allow any authenticated user to read/list and update for now.
-      allow get, list, update, write: if isAuthenticated();
+      // Allow any authenticated user (admin) to read/list and update for now.
+      allow get, list, update: if isAdmin();
       allow delete: if isAdmin();
 
       match /comments/{commentId} {
-        // Authenticated users can add and read comments
-        allow create, list, get: if isAuthenticated();
-        allow update, delete: if isAdmin();
+        // Admins can add and read comments
+        allow create, list, get, update, delete: if isAdmin();
       }
+    }
+
+    match /partners/{partnerId} {
+      // Admins can read the full list of partners
+      allow list, get: if isAdmin();
+
+      // A partner can read their own data.
+      allow get: if isPartner() && request.auth.uid == partnerId;
+      
+      // A server-side process creates the partner doc, not a user.
+      allow create, update, delete: if false; 
     }
 
     match /settings/tracking {
       allow read: if true; // Allow everyone to read tracking scripts
-      allow write: if isAuthenticated(); // Only authenticated users (admins) can write
+      allow write: if isAdmin(); // Only admins can write
     }
   }
 }

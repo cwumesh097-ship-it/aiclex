@@ -22,7 +22,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Users, CheckCircle, XCircle, Eye, PhoneOff, Contact, Download } from 'lucide-react';
+import { Loader2, Users, CheckCircle, Eye, PhoneOff, Contact, Download } from 'lucide-react';
 import { LeadDetailDialog } from '@/components/lead-detail-dialog';
 
 export type LeadStatus = 'New' | 'Qualified' | 'Contacted' | 'Not Connected' | 'Disqualified';

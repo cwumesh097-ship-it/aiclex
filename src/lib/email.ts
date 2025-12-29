@@ -1,15 +1,21 @@
 // This is a placeholder for your email sending service.
 // In a real application, you would integrate with a service like SendGrid, Resend, or Nodemailer.
 
-type EmailPayload = {
+type ApplicationReceivedPayload = {
   to: string;
   name: string;
+};
+
+type ApplicationApprovedPayload = {
+  to: string;
+  name: string;
+  registrationLink: string;
 };
 
 /**
  * Sends an email to a new applicant confirming their submission.
  */
-export async function sendApplicationReceivedEmail(payload: EmailPayload) {
+export async function sendApplicationReceivedEmail(payload: ApplicationReceivedPayload) {
   const { to, name } = payload;
   
   // In a real app, you'd use your email service here.
@@ -34,14 +40,14 @@ export async function sendApplicationReceivedEmail(payload: EmailPayload) {
 /**
  * Sends a congratulations email to an applicant whose submission has been approved.
  */
-export async function sendApplicationApprovedEmail(payload: EmailPayload) {
-  const { to, name } = payload;
+export async function sendApplicationApprovedEmail(payload: ApplicationApprovedPayload) {
+  const { to, name, registrationLink } = payload;
 
   // In a real app, you'd use your email service here.
   console.log("--- Sending Email ---");
   console.log("To:", to);
   console.log("Subject: Congratulations! You're an Aiclex Partner!");
-  console.log(`Body: Hi ${name},\n\nCongratulations! We are thrilled to inform you that your application to the Aiclex Partner Program has been approved. Welcome to the team!\n\nYou can now schedule a discovery call to get started.\n\nBest regards,\nThe Aiclex Team`);
+  console.log(`Body: Hi ${name},\n\nCongratulations! We are thrilled to inform you that your application to the Aiclex Partner Program has been approved. Welcome to the team!\n\nPlease use the following link to set up your partner account:\n${registrationLink}\n\nBest regards,\nThe Aiclex Team`);
   console.log("---------------------");
 
   // e.g.:
@@ -49,7 +55,7 @@ export async function sendApplicationApprovedEmail(payload: EmailPayload) {
   //   from: 'onboarding@aiclex.in',
   //   to: to,
   //   subject: 'Congratulations! You\'re an Aiclex Partner!',
-  //   react: <ApplicationApprovedEmail name={name} />,
+  //   react: <ApplicationApprovedEmail name={name} registrationLink={registrationLink} />,
   // });
 
   return { success: true };
