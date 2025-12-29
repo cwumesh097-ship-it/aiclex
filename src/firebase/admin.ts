@@ -1,3 +1,4 @@
+
 import { getApps, initializeApp, cert, App } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { firebaseConfig } from './config';
@@ -16,7 +17,7 @@ const serviceAccount = {
 // For initial setup, we define the first admin email here.
 // On first sign-in, this user will be granted admin privileges.
 // IMPORTANT: Replace this with your own email address.
-const TEMP_ADMIN_EMAIL = 'admin@example.com';
+const TEMP_ADMIN_EMAIL = 'info@aiclex.in';
 // In a production app, you would remove this and manage admins
 // through a secure backend interface or Cloud Functions.
 // -----------------------------
