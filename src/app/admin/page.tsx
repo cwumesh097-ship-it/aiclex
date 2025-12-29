@@ -52,7 +52,6 @@ function AdminDashboard() {
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   const leadsQuery = useMemoFirebase(() => {
-    // Only create the query if the user is a confirmed admin
     if (!firestore || !isAdmin) return null;
     return query(collection(firestore, 'leads'), orderBy('createdAt', 'desc'));
   }, [firestore, isAdmin]);
@@ -60,14 +59,22 @@ function AdminDashboard() {
   const { data: leads, loading: leadsLoading, setData: setLeads } = useCollection<Lead>(leadsQuery);
 
   useEffect(() => {
-    if (!userLoading && (!user || !isAdmin)) {
+    if (!userLoading && !isAdmin) {
       router.push('/login');
     }
-  }, [user, isAdmin, userLoading, router]);
+  }, [isAdmin, userLoading, router]);
 
   const handleUpdateStatus = async (leadId: string, status: LeadStatus) => {
     const leadToUpdate = leads?.find(l => l.id === leadId);
     if (!firestore || !leadToUpdate) return;
+    
+    // Optimistically update UI
+    const originalLeads = leads;
+    const newLeads = originalLeads!.map(l => l.id === leadId ? {...l, status} : l);
+    setLeads(newLeads);
+    if (selectedLead && selectedLead.id === leadId) {
+      setSelectedLead(prev => prev ? { ...prev, status } : null);
+    }
     
     const result = await updateLeadStatus(leadId, status, { email: leadToUpdate.emailAddress, name: leadToUpdate.fullName });
     
@@ -76,19 +83,17 @@ function AdminDashboard() {
         title: 'Status Updated',
         description: `${leadToUpdate.fullName}'s status is now ${status}.`,
       });
-      // Optimistically update UI
-      setLeads(currentLeads => 
-        currentLeads!.map(l => l.id === leadId ? {...l, status} : l)
-      );
-      if (selectedLead && selectedLead.id === leadId) {
-        setSelectedLead(prev => prev ? { ...prev, status } : null);
-      }
     } else {
       toast({
         variant: 'destructive',
         title: 'Error',
         description: result.error,
       });
+      // Revert optimistic update on failure
+      setLeads(originalLeads);
+      if (selectedLead && selectedLead.id === leadId) {
+        setSelectedLead(leadToUpdate);
+      }
     }
   };
 
@@ -156,11 +161,11 @@ function AdminDashboard() {
     'Disqualified': { variant: 'destructive', className: 'bg-red-100 text-red-800 border-red-300' },
   };
 
-  if (userLoading || !user || !isAdmin) {
+  if (userLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-4">Verifying admin access...</p>
+        <p className="ml-4">Verifying access...</p>
       </div>
     );
   }
@@ -310,5 +315,3 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
-
-    
