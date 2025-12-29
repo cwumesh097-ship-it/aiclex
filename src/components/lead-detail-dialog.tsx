@@ -28,7 +28,7 @@ interface Comment extends DocumentData {
   createdAt: {
     seconds: number;
     nanoseconds: number;
-  };
+  } | null;
 }
 
 type LeadDetailDialogProps = {
@@ -56,6 +56,7 @@ export function LeadDetailDialog({ lead, isOpen, onClose, onUpdateStatus }: Lead
     if (!newComment.trim() || !lead?.id || !firestore) return;
     setIsAddingComment(true);
     try {
+      // Directly call the client-side function
       await addComment(firestore, lead.id, newComment);
       setNewComment('');
     } catch (error) {
@@ -166,7 +167,7 @@ export function LeadDetailDialog({ lead, isOpen, onClose, onUpdateStatus }: Lead
                     <div key={comment.id} className="text-sm p-3 rounded-md bg-secondary/50 border border-border">
                         <p className="text-foreground">{comment.text}</p>
                         <p className="text-xs text-muted-foreground mt-2">
-                            {new Date(comment.createdAt.seconds * 1000).toLocaleString()}
+                            {comment.createdAt ? new Date(comment.createdAt.seconds * 1000).toLocaleString() : '...'}
                         </p>
                     </div>
                 ))}
