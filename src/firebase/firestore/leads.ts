@@ -2,6 +2,7 @@
 
 import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { initializeFirebase } from '..';
+import { LeadStatus } from '@/app/admin/page';
 
 type Lead = {
   fullName: string;
@@ -11,19 +12,24 @@ type Lead = {
   currentRole: string;
   worksWithClients: string;
   partnershipPreference: string;
-  qualified: boolean;
-  qualificationReason: string;
+  status: LeadStatus;
+  statusReason: string;
   createdAt: Date;
 };
 
-export async function saveLead(lead: Lead) {
+export async function saveLead(lead: Omit<Lead, 'status'> & { status: 'Qualified' | 'Disqualified' }) {
   const { firestore } = initializeFirebase();
   try {
     const leadsCollection = collection(firestore, 'leads');
-    await addDoc(leadsCollection, {
+    
+    const newLeadData = {
       ...lead,
+      status: lead.status === 'Qualified' ? 'New' : 'Disqualified',
       createdAt: serverTimestamp(),
-    });
+    };
+
+    await addDoc(leadsCollection, newLeadData);
+
   } catch (error) {
     console.error('Error saving lead to Firestore:', error);
     // Depending on requirements, you might want to re-throw the error

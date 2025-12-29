@@ -49,13 +49,20 @@
           ],
           "description": "The applicant’s preferred partnership type."
         },
-        "qualified": {
-          "type": "boolean",
-          "description": "Whether the applicant is qualified for the partnership program."
-        },
-        "qualificationReason": {
+        "status": {
           "type": "string",
-          "description": "The reason for the qualification decision."
+          "enum": [
+            "New",
+            "Qualified",
+            "Contacted",
+            "Not Connected",
+            "Disqualified"
+          ],
+          "description": "The current status of the lead."
+        },
+        "statusReason": {
+          "type": "string",
+          "description": "The reason for the current status, especially for qualification/disqualification."
         },
         "createdAt": {
             "type": "string",
@@ -71,8 +78,8 @@
         "currentRole",
         "worksWithClients",
         "partnershipPreference",
-        "qualified",
-        "qualificationReason",
+        "status",
+        "statusReason",
         "createdAt"
       ]
     }

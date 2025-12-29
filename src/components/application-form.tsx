@@ -23,7 +23,7 @@ const formSchema = z.object({
   cityAndCountry: z.string().min(3, { message: "Please enter your city and country." }),
   currentRole: z.enum(['Agency', 'Freelancer', 'Consultant', 'Sales Professional'], { required_error: "Please select your current role."}),
   worksWithClients: z.enum(['Yes', 'No'], { required_error: "This field is required."}),
-  partnershipPreference: z.enum(['Referral', 'Sales', 'Both'], { required_error: "This field is required."}),
+  partnershipPreference: z.enum(['Referral', 'Sales', 'Both'], { required_error: "Please select your partnership type."}),
 });
 
 type ApplicationFormValues = z.infer<typeof formSchema>;
@@ -34,7 +34,7 @@ type ApplicationFormProps = {
 
 export function ApplicationForm({ onQualify }: ApplicationFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submissionResult, setSubmissionResult] = useState<AutomatePartnerQualificationOutput | null>(null);
+  const [submissionResult, setSubmissionResult] = useState<(AutomatePartnerQualificationOutput & { qualified: boolean }) | null>(null);
   const { toast } = useToast();
 
   const form = useForm<ApplicationFormValues>({
@@ -56,8 +56,11 @@ export function ApplicationForm({ onQualify }: ApplicationFormProps) {
       if (result.error) {
         throw new Error(result.error);
       }
-      setSubmissionResult(result.data);
-      onQualify(result.data?.qualified ?? false);
+      if (result.data) {
+        const qualified = result.data.status === 'Qualified';
+        setSubmissionResult({ ...result.data, qualified });
+        onQualify(qualified);
+      }
     } catch (error) {
       toast({
         variant: "destructive",

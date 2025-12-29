@@ -27,12 +27,12 @@ export async function submitApplication(
     // Save the lead to Firestore, including the AI assessment
     await saveLead({
       ...validatedData,
-      qualified: qualificationResult.qualified,
-      qualificationReason: qualificationResult.reason,
+      status: qualificationResult.status === 'Qualified' ? 'Qualified' : 'Disqualified',
+      statusReason: qualificationResult.reason,
       createdAt: new Date(),
     });
 
-    return { data: qualificationResult, error: null };
+    return { data: { ...qualificationResult, qualified: qualificationResult.status === 'Qualified' }, error: null };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { data: null, error: "Validation failed: " + error.errors.map(e => e.message).join(', ') };

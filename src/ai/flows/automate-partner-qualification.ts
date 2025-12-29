@@ -28,7 +28,7 @@ const AutomatePartnerQualificationInputSchema = z.object({
 export type AutomatePartnerQualificationInput = z.infer<typeof AutomatePartnerQualificationInputSchema>;
 
 const AutomatePartnerQualificationOutputSchema = z.object({
-  qualified: z.boolean().describe('Whether the applicant is qualified for the partnership program.'),
+  status: z.enum(['Qualified', 'Disqualified']).describe('The qualification status for the applicant.'),
   reason: z.string().describe('The reason for the qualification decision.'),
 });
 export type AutomatePartnerQualificationOutput = z.infer<typeof AutomatePartnerQualificationOutputSchema>;
@@ -57,10 +57,9 @@ const prompt = ai.definePrompt({
   Partnership Preference: {{{partnershipPreference}}}
 
   Instructions:
-  1. If the applicant does not work with business clients, they are generally not a good fit.  Set qualified to false.
-  2. If the applicant has a relevant current role (Agency, Freelancer, Consultant, Sales Professional) this is a positive sign.
-  3. If the applicant selects "Both" for partnership preference, this is a slight positive signal.
-  4. Provide a brief reason for your qualification decision.
+  1. If the applicant does not work with business clients, they are not a good fit. Set status to "Disqualified".
+  2. If the applicant has a relevant current role (Agency, Freelancer, Consultant, Sales Professional) and works with clients, they are a good fit. Set status to "Qualified".
+  3. Provide a brief reason for your qualification decision.
 
   Output:
   Based on the above analysis, output a JSON object conforming to the following schema:
