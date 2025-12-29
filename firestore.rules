@@ -15,7 +15,7 @@ service cloud.firestore {
       allow create: if true;
       
       // Allow any authenticated user to read/list and update for now.
-      allow get, list, update: if isAuthenticated();
+      allow get, list, update, write: if isAuthenticated();
       allow delete: if isAdmin();
 
       match /comments/{commentId} {
