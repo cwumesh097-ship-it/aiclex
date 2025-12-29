@@ -20,7 +20,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Users, CheckCircle, XCircle, Eye, PhoneOff, Contact } from 'lucide-react';
+import { Loader2, Users, CheckCircle, XCircle, Eye, PhoneOff, Contact, Download } from 'lucide-react';
 import { Header } from '@/components/layout/header';
 import { signOut } from 'firebase/auth';
 import { useAuth } from '@/firebase/provider';
@@ -86,6 +86,47 @@ function AdminDashboard() {
     }
   };
 
+  const handleExportToCSV = () => {
+    if (!leads) return;
+
+    const headers = [
+      'ID', 'Full Name', 'Email', 'Phone', 'Location', 'Role', 
+      'Works With Clients', 'Partnership Preference', 'Status', 
+      'AI Reason', 'Applied At'
+    ];
+    
+    const csvRows = [headers.join(',')];
+
+    leads.forEach(lead => {
+      const createdAt = lead.createdAt ? new Date(lead.createdAt.seconds * 1000).toISOString() : 'N/A';
+      const row = [
+        lead.id,
+        `"${lead.fullName.replace(/"/g, '""')}"`,
+        lead.emailAddress,
+        lead.phoneNumber,
+        `"${lead.cityAndCountry.replace(/"/g, '""')}"`,
+        lead.currentRole,
+        lead.worksWithClients,
+        lead.partnershipPreference,
+        lead.status,
+        `"${lead.statusReason.replace(/"/g, '""')}"`,
+        createdAt
+      ].join(',');
+      csvRows.push(row);
+    });
+
+    const csvString = csvRows.join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `leads_export_${new Date().toISOString().slice(0,10)}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const summaryStats = useMemo(() => {
     if (!leads) return { total: 0, qualified: 0, notConnected: 0, contacted: 0, new: 0, disqualified: 0 };
     return leads.reduce((acc, lead) => {
@@ -124,9 +165,15 @@ function AdminDashboard() {
             <h1 className="text-4xl font-bold font-headline text-primary">
               Leads Dashboard
             </h1>
-            <Button onClick={handleSignOut} variant="outline" className="bg-background shadow-sm">
-              Sign Out
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button onClick={handleExportToCSV} variant="outline" className="bg-background shadow-sm" disabled={!leads || leads.length === 0}>
+                <Download className="mr-2 h-4 w-4" />
+                Export to CSV
+              </Button>
+              <Button onClick={handleSignOut} variant="outline" className="bg-background shadow-sm">
+                Sign Out
+              </Button>
+            </div>
           </div>
 
           {/* Summary Cards */}

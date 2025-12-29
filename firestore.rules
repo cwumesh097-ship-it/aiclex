@@ -18,6 +18,12 @@ service cloud.firestore {
       // For production, update/delete should be restricted to admins.
       allow get, list, update: if isAuthenticated();
       allow delete: if isAdmin();
+
+      match /comments/{commentId} {
+        // Authenticated users can add and read comments
+        allow create, list, get: if isAuthenticated();
+        allow update, delete: if isAdmin();
+      }
     }
   }
 }
