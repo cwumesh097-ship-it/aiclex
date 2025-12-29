@@ -1,17 +1,8 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React from 'react';
 
 export function BookingSection() {
-
-  useEffect(() => {
-    // This is a workaround to force Calendly to re-initialize its widget
-    // when the component mounts. This is sometimes necessary in SPAs.
-    if (window.Calendly) {
-      window.Calendly.initInlineWidgets();
-    }
-  }, []);
-
   return (
     <section className="w-full py-12 md:py-20 lg:py-24 bg-secondary/50 animate-in fade-in-50 duration-1000">
       <div className="container px-4 md:px-6">
