@@ -22,10 +22,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Users, CheckCircle, Eye, PhoneOff, Contact, Download } from 'lucide-react';
+import { Loader2, Users, CheckCircle, Eye, PhoneOff, Contact, Download, UserCheck } from 'lucide-react';
 import { LeadDetailDialog } from '@/components/lead-detail-dialog';
 
-export type LeadStatus = 'New' | 'Qualified' | 'Contacted' | 'Not Connected' | 'Disqualified';
+export type LeadStatus = 'New' | 'Qualified' | 'Approved' | 'Contacted' | 'Not Connected' | 'Disqualified';
 
 export interface Lead extends DocumentData {
   id: string;
@@ -133,23 +133,25 @@ function AdminDashboard() {
   };
 
   const summaryStats = useMemo(() => {
-    if (!leads) return { total: 0, qualified: 0, notConnected: 0, contacted: 0, new: 0, disqualified: 0 };
+    if (!leads) return { total: 0, new: 0, qualified: 0, approved: 0, contacted: 0, notConnected: 0, disqualified: 0 };
     return leads.reduce((acc, lead) => {
       acc.total++;
-      if (lead.status === 'Qualified') acc.qualified++;
-      else if (lead.status === 'Not Connected') acc.notConnected++;
+      if (lead.status === 'New') acc.new++;
+      else if (lead.status === 'Qualified') acc.qualified++;
+      else if (lead.status === 'Approved') acc.approved++;
       else if (lead.status === 'Contacted') acc.contacted++;
-      else if (lead.status === 'New') acc.new++;
+      else if (lead.status === 'Not Connected') acc.notConnected++;
       else if (lead.status === 'Disqualified') acc.disqualified++;
       return acc;
-    }, { total: 0, qualified: 0, notConnected: 0, contacted: 0, new: 0, disqualified: 0 });
+    }, { total: 0, new: 0, qualified: 0, approved: 0, contacted: 0, notConnected: 0, disqualified: 0 });
   }, [leads]);
   
   const statusConfig: Record<LeadStatus, { variant: 'default' | 'secondary' | 'destructive' | 'outline', className?: string }> = {
     'New': { variant: 'secondary', className: 'bg-blue-100 text-blue-800 border-blue-300' },
-    'Qualified': { variant: 'default', className: 'bg-green-100 text-green-800 border-green-300' },
+    'Qualified': { variant: 'default', className: 'bg-yellow-100 text-yellow-800 border-yellow-300' },
+    'Approved': { variant: 'default', className: 'bg-green-100 text-green-800 border-green-300' },
     'Contacted': { variant: 'default', className: 'bg-purple-100 text-purple-800 border-purple-300' },
-    'Not Connected': { variant: 'outline', className: 'bg-yellow-100 text-yellow-800 border-yellow-300' },
+    'Not Connected': { variant: 'outline', className: 'bg-orange-100 text-orange-800 border-orange-300' },
     'Disqualified': { variant: 'destructive', className: 'bg-red-100 text-red-800 border-red-300' },
   };
 
@@ -175,7 +177,7 @@ function AdminDashboard() {
           </div>
 
           {/* Summary Cards */}
-          <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5 mb-8 animate-in fade-in-50 duration-500">
+          <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6 mb-8 animate-in fade-in-50 duration-500">
             <Card className="shadow-lg border-border/60">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
@@ -196,11 +198,20 @@ function AdminDashboard() {
             </Card>
             <Card className="shadow-lg border-border/60">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Qualified Leads</CardTitle>
-                <CheckCircle className="h-4 w-4 text-green-500" />
+                <CardTitle className="text-sm font-medium">AI Qualified</CardTitle>
+                <CheckCircle className="h-4 w-4 text-yellow-500" />
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{leadsLoading ? <Loader2 className="h-7 w-7 animate-spin" /> : summaryStats.qualified}</div>
+              </CardContent>
+            </Card>
+             <Card className="shadow-lg border-border/60">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Approved</CardTitle>
+                <UserCheck className="h-4 w-4 text-green-500" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold">{leadsLoading ? <Loader2 className="h-7 w-7 animate-spin" /> : summaryStats.approved}</div>
               </CardContent>
             </Card>
              <Card className="shadow-lg border-border/60">
@@ -215,7 +226,7 @@ function AdminDashboard() {
             <Card className="shadow-lg border-border/60">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Not Connected</CardTitle>
-                <PhoneOff className="h-4 w-4 text-yellow-500" />
+                <PhoneOff className="h-4 w-4 text-orange-500" />
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{leadsLoading ? <Loader2 className="h-7 w-7 animate-spin" /> : summaryStats.notConnected}</div>

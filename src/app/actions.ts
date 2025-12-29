@@ -100,7 +100,7 @@ export async function updateLeadStatus(leadId: string, status: LeadStatus, recip
     const leadRef = doc(firestore, 'leads', leadId);
     await updateDoc(leadRef, { status });
 
-    if (status === 'Qualified') {
+    if (status === 'Approved') {
        const auth = getAuth(adminApp);
        // Check if a user already exists with this email
        let user;

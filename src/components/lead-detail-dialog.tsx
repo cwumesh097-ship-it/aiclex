@@ -43,7 +43,7 @@ export function LeadDetailDialog({ lead, isOpen, onClose, onUpdateStatus }: Lead
   const [isAddingComment, setIsAddingComment] = useState(false);
   const firestore = useFirestore();
   
-  const statusOptions: LeadStatus[] = ['New', 'Qualified', 'Contacted', 'Not Connected', 'Disqualified'];
+  const statusOptions: LeadStatus[] = ['New', 'Qualified', 'Approved', 'Contacted', 'Not Connected', 'Disqualified'];
 
   const commentsQuery = useMemoFirebase(() => {
     if (!firestore || !lead?.id) return null;
@@ -68,9 +68,10 @@ export function LeadDetailDialog({ lead, isOpen, onClose, onUpdateStatus }: Lead
 
   const statusConfig: Record<LeadStatus, { variant: 'default' | 'secondary' | 'destructive' | 'outline', className?: string }> = {
     'New': { variant: 'secondary', className: 'bg-blue-100 text-blue-800 border-blue-300' },
-    'Qualified': { variant: 'default', className: 'bg-green-100 text-green-800 border-green-300' },
+    'Qualified': { variant: 'default', className: 'bg-yellow-100 text-yellow-800 border-yellow-300' },
+    'Approved': { variant: 'default', className: 'bg-green-100 text-green-800 border-green-300' },
     'Contacted': { variant: 'default', className: 'bg-purple-100 text-purple-800 border-purple-300' },
-    'Not Connected': { variant: 'outline', className: 'bg-yellow-100 text-yellow-800 border-yellow-300' },
+    'Not Connected': { variant: 'outline', className: 'bg-orange-100 text-orange-800 border-orange-300' },
     'Disqualified': { variant: 'destructive', className: 'bg-red-100 text-red-800 border-red-300' },
   };
   
