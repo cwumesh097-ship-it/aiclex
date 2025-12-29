@@ -1,8 +1,9 @@
 'use server';
 
 import { z } from 'zod';
-import { automatePartnerQualification, AutomatePartnerQualificationOutput, AutomatePartnerQualificationInput } from '@/ai/flows/automate-partner-qualification';
+import { automatePartnerQualification, AutomatePartnerQualificationOutput } from '@/ai/flows/automate-partner-qualification';
 import { saveLead } from '@/firebase/firestore/leads';
+import type { AutomatePartnerQualificationInput } from '@/ai/flows/automate-partner-qualification';
 
 const formSchema = z.object({
   fullName: z.string(),
@@ -37,6 +38,9 @@ export async function submitApplication(
       return { data: null, error: "Validation failed: " + error.errors.map(e => e.message).join(', ') };
     }
     console.error("Error in submitApplication:", error);
+    if (error instanceof Error) {
+        return { data: null, error: error.message };
+    }
     return { data: null, error: "An unexpected error occurred during qualification." };
   }
 }

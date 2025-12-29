@@ -23,7 +23,7 @@ const formSchema = z.object({
   cityAndCountry: z.string().min(3, { message: "Please enter your city and country." }),
   currentRole: z.enum(['Agency', 'Freelancer', 'Consultant', 'Sales Professional'], { required_error: "Please select your current role."}),
   worksWithClients: z.enum(['Yes', 'No'], { required_error: "This field is required."}),
-  partnershipPreference: z.string({ required_error: "This field is required."}).pipe(z.enum(['Referral', 'Sales', 'Both'])),
+  partnershipPreference: z.enum(['Referral', 'Sales', 'Both'], { required_error: "This field is required."}),
 });
 
 type ApplicationFormValues = z.infer<typeof formSchema>;
