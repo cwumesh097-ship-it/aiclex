@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 
 export function BookingSection() {
   useEffect(() => {
-    if (window.Calendly) {
+    if (window.Calendly && typeof window.Calendly.initInlineWidgets === 'function') {
       window.Calendly.initInlineWidgets();
     }
   }, []);
