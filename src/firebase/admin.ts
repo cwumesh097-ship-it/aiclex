@@ -16,7 +16,7 @@ const serviceAccount = {
 // --- TEMPORARY ADMIN SETUP ---
 // For initial setup, we define the first admin email here.
 // On first sign-in, this user will be granted admin privileges.
-// IMPORTANT: Replace this with your own email address.
+// IMPORTANT: This should be your primary admin email address.
 const TEMP_ADMIN_EMAIL = 'info@aiclex.in';
 // In a production app, you would remove this and manage admins
 // through a secure backend interface or Cloud Functions.
@@ -54,6 +54,11 @@ export function initializeAdminApp(): App {
 
 
 async function ensureTempAdmin(app: App) {
+  if (!TEMP_ADMIN_EMAIL) {
+    console.log('No temporary admin email is set. Skipping admin claim check.');
+    return;
+  }
+
   try {
     const auth = getAuth(app);
     const user = await auth.getUserByEmail(TEMP_ADMIN_EMAIL);
@@ -66,9 +71,10 @@ async function ensureTempAdmin(app: App) {
     }
   } catch (error: any) {
     if (error.code === 'auth/user-not-found') {
-      console.log(`Temporary admin user ${TEMP_ADMIN_EMAIL} not found. Please create this user in Firebase Authentication.`);
+      console.log(`Temporary admin user ${TEMP_ADMIN_EMAIL} not found. Please create this user in Firebase Authentication and ensure it matches exactly.`);
     } else {
-      console.error('Error ensuring temp admin:', error);
+      // Don't log the entire error in production, but it's useful for debugging setup.
+      console.error('Error ensuring temp admin:', error.message);
     }
   }
 }
