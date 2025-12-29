@@ -24,9 +24,15 @@ export async function saveLead(lead: Omit<Lead, 'status' | 'createdAt'> & { stat
     
     const newLeadData = {
       ...lead,
-      status: lead.status === 'Qualified' ? 'New' : 'Disqualified',
+      status: lead.status, // Use the status from AI qualification directly
       createdAt: serverTimestamp(),
     };
+
+    // If a lead is qualified by AI, it should start as 'Qualified' in the system.
+    // If not, it's 'Disqualified'. The 'New' status can be used manually by admins later if needed.
+    if (newLeadData.status === 'Qualified') {
+        newLeadData.status = 'New';
+    }
 
     const docRef = await addDoc(leadsCollection, newLeadData);
     return docRef.id;

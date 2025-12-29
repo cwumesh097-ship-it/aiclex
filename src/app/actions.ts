@@ -33,7 +33,7 @@ export async function submitApplication(
 
     const leadData = {
       ...validatedData,
-      status: qualificationResult.status === 'Qualified' ? 'Qualified' : 'Disqualified',
+      status: qualificationResult.status,
       statusReason: qualificationResult.reason,
     };
 
