@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, DocumentData, getDocs, collectionGroup } from 'firebase/firestore';
-import { Loader2, Users } from 'lucide-react';
+import { Loader2, Users, ShieldX } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -20,6 +20,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 interface Partner extends DocumentData {
   id: string;
@@ -33,29 +34,41 @@ interface Partner extends DocumentData {
 }
 
 function AdminPartnersPage() {
-  const { user, loading: userLoading } = useUser();
+  const { user, isAdmin, loading: userLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
 
   const partnersQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !isAdmin) return null;
     return query(collection(firestore, 'partners'), orderBy('createdAt', 'desc'));
-  }, [firestore]);
+  }, [firestore, isAdmin]);
 
   const { data: partners, loading: partnersLoading } = useCollection<Partner>(partnersQuery);
 
   useEffect(() => {
-    if (!userLoading && !user) {
+    if (!userLoading && !isAdmin) {
       router.push('/login');
     }
-  }, [user, userLoading, router]);
+  }, [user, isAdmin, userLoading, router]);
 
-  if (userLoading || !user) {
+  if (userLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
+      <div className="flex items-center justify-center min-h-screen bg-secondary/30">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-4">Verifying access...</p>
       </div>
     );
+  }
+  
+  if (!isAdmin) {
+     return (
+       <div className="flex flex-col items-center justify-center min-h-screen bg-secondary/30 text-center">
+        <ShieldX className="h-16 w-16 text-destructive mb-4" />
+        <h1 className="text-2xl font-bold">Access Denied</h1>
+        <p className="text-muted-foreground">You do not have permission to view this page.</p>
+        <Button onClick={() => router.push('/login')} className="mt-6">Return to Login</Button>
+      </div>
+    )
   }
 
   return (
@@ -128,3 +141,5 @@ function AdminPartnersPage() {
 }
 
 export default AdminPartnersPage;
+
+    

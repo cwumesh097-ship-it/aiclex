@@ -14,7 +14,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ShieldX } from 'lucide-react';
 import { getTrackingScripts, saveTrackingScripts, TrackingSettings } from '@/app/actions';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -23,7 +23,7 @@ const applicationApprovedEmailBody = (name: string) => `Hi ${name},\n\nCongratul
 
 
 function AdminSettingsPage() {
-  const { user, loading: userLoading } = useUser();
+  const { user, isAdmin, loading: userLoading } = useUser();
   const router = useRouter();
   const [settings, setSettings] = useState<TrackingSettings>({
     headScript: '',
@@ -35,13 +35,13 @@ function AdminSettingsPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (!userLoading && !user) {
+    if (!userLoading && !isAdmin) {
       router.push('/login');
     }
-  }, [user, userLoading, router]);
+  }, [user, isAdmin, userLoading, router]);
 
   useEffect(() => {
-    if (user) {
+    if (user && isAdmin) {
       setIsLoading(true);
       getTrackingScripts()
         .then((data) => {
@@ -51,7 +51,7 @@ function AdminSettingsPage() {
         })
         .finally(() => setIsLoading(false));
     }
-  }, [user]);
+  }, [user, isAdmin]);
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -74,10 +74,22 @@ function AdminSettingsPage() {
 
   if (userLoading || isLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="flex items-center justify-center min-h-screen bg-secondary/30">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-4">Verifying access...</p>
       </div>
     );
+  }
+
+  if (!isAdmin) {
+     return (
+       <div className="flex flex-col items-center justify-center min-h-screen bg-secondary/30 text-center">
+        <ShieldX className="h-16 w-16 text-destructive mb-4" />
+        <h1 className="text-2xl font-bold">Access Denied</h1>
+        <p className="text-muted-foreground">You do not have permission to view this page.</p>
+        <Button onClick={() => router.push('/login')} className="mt-6">Return to Login</Button>
+      </div>
+    )
   }
 
   return (
@@ -183,3 +195,5 @@ function AdminSettingsPage() {
 }
 
 export default AdminSettingsPage;
+
+    
